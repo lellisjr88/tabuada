@@ -48,6 +48,61 @@ const M = (() => {
     guarda.set('mat-erros', e.slice(0, 60));
   }
 
+  // ---------- CONTA ARMADA (em colunas) ----------
+  // cada linha: { s:'347' | c:['1','','1'], sinal:'+', desloc:0, peq, traco, res, risca:[bool da direita p/ esquerda], regua }
+  // a vírgula não ocupa coluna própria: fica "grudada" no algarismo da esquerda, assim os algarismos alinham
+  function celulas(s) {
+    const out = [];
+    for (const ch of String(s)) {
+      if (ch === ',' && out.length) out[out.length - 1] += '<i class="vg">,</i>';
+      else out.push(ch === '-' ? '−' : ch === ' ' ? '' : ch);
+    }
+    return out;
+  }
+  function armar(linhas, extra = '') {
+    const cel = linhas.map(l => l.regua ? null : l.c || celulas(l.s));
+    const W0 = Math.max(...linhas.map((l, i) => cel[i] ? cel[i].length + (l.desloc || 0) : 0));
+    const W = W0 + (linhas.some(l => l.sinal) ? 1 : 0);
+    const trs = linhas.map((l, k) => {
+      if (l.regua) return `<tr class="regua"><td colspan="${W}"></td></tr>`;
+      const c = cel[k], fim = W - 1 - (l.desloc || 0), ini = fim - c.length + 1;
+      const tds = Array.from({ length: W }, (_, j) => {
+        let cls = [], v = '';
+        if (j >= ini && j <= fim) { v = c[j - ini]; if (l.traco) cls.push('traco'); if (l.risca && l.risca[fim - j]) cls.push('risc'); }
+        if (j === 0 && l.sinal) { v = l.sinal; cls.push('s'); }
+        return `<td${cls.length ? ` class="${cls.join(' ')}"` : ''}>${v}</td>`;
+      }).join('');
+      return `<tr${l.peq ? ' class="vai"' : l.res ? ' class="res"' : ''}>${tds}</tr>`;
+    }).join('');
+    return `<table class="conta${extra}"><tbody>${trs}</tbody></table>`;
+  }
+
+  // ---------- DIVISÃO NA CHAVE (método longo) ----------
+  // D e d inteiros; com dec:true continua depois da vírgula até o resto zerar
+  function chave(D, d, { dec = false, comResultado = true } = {}) {
+    const ds = String(D).split('').map(Number), n = ds.length;
+    const rows = [{ s: String(D), end: n - 1 }], txt = [];
+    let q = '', pos = 0, cur = 0, virg = false, rem = 0;
+    while (pos < n && cur < d) { cur = cur * 10 + ds[pos]; pos++; }
+    for (let g = 0; g < 40; g++) {
+      const qd = Math.floor(cur / d), end = pos - 1; rem = cur - qd * d; q += qd;
+      if (qd > 0) { rows.push({ s: '−' + qd * d, end, traco: true }); txt.push(`${cur} ÷ ${d}: cabe ${qd} vez${qd > 1 ? 'es' : ''} (${d} × ${qd} = ${qd * d}), sobra ${rem}`); }
+      else txt.push(`${cur} ÷ ${d} não dá: escreva 0 no quociente`);
+      if (pos < n) {
+        const nc = rem * 10 + ds[pos]; rows.push({ s: String(rem) + ds[pos], end: pos }); pos++;
+        txt[txt.length - 1] += `. Baixe o ${ds[pos - 1]}: fica ${nc}`; cur = nc;
+      } else if (dec && rem > 0) {
+        if (!virg) { q += ','; virg = true; txt[txt.length - 1] += `. Acabaram os algarismos: ponha a vírgula no quociente e acrescente um 0 ao resto`; }
+        else txt[txt.length - 1] += `. Acrescente mais um 0`;
+        rows.push({ s: String(rem) + '0', end: pos }); pos++; cur = rem * 10;
+      } else { if (qd > 0) rows.push({ s: String(rem), end, res: true }); else rows[rows.length - 1].res = true; break; }
+    }
+    const T = Math.max(...rows.map(r => r.end)) + 1;
+    const linhas = (comResultado ? rows : rows.slice(0, 1)).map(r => ({ ...r, desloc: T - 1 - r.end }));
+    const html = `<div class="chave">${armar(linhas)}<div class="cx"><div class="dv">${d}</div><div class="qq">${comResultado ? q : '&nbsp;'}</div></div></div>`;
+    return { html, q, r: rem, txt };
+  }
+
   let uid = 0;
   const campos = it => it.campos || [{ chave: 'r' }];
   const passosHtml = it => `<ol class="pp">${it.passos.map(p => `<li>${p}</li>`).join('')}</ol>`;
@@ -194,6 +249,6 @@ const M = (() => {
     };
   }
 
-  return { rnd, pick, embaralhar, fmt, fixo, ler, igual, guarda, registrar, aproveitamento, praticar, exemplo, desafio };
+  return { armar, chave, rnd, pick, embaralhar, fmt, fixo, ler, igual, guarda, registrar, aproveitamento, praticar, exemplo, desafio };
 })();
 if (typeof module !== 'undefined') module.exports = M; // permite testar no Node
