@@ -115,15 +115,34 @@ const M = (() => {
     ).join('');
   }
 
+  // ---------- PERGUNTA: em linha ou armada ----------
+  // it.armada = { linhas:[...] } (conta em colunas) ou { chave:[dividendo, divisor] }
+  let armado = guarda.get('mat-armada', true);
+  const usaArmada = it => armado && !!it.armada;
+  function corpo(it, pre) {
+    if (!usaArmada(it)) return `<div class="enun">${it.enunciado}</div><div class="ins">${inputs(it, pre)}</div>`;
+    const cs = campos(it), a = it.armada;
+    const inp = (c, cls, extra = '') => `<input id="${pre}${c.chave}" data-k="${c.chave}" class="${cls}" inputmode="${it.teclado || 'decimal'}" maxlength="12" aria-label="${(c.falado || c.rotulo || 'resposta')} de ${it.falado}"${extra}>`;
+    if (a.chave) {
+      const [D, d] = a.chave;
+      return `<div class="enun arm"><span class="sr">${it.enunciado}</span><div class="chave">${armar([{ s: String(D) }])}<div class="cx"><div class="dv">${d}</div><div class="qq">${inp(cs[0], 'in-q', ` placeholder="${cs[1] ? 'quociente' : '?'}"`)}</div></div></div>
+        ${cs[1] ? `<label class="campo resto"><span>resto</span>${inp(cs[1], 'in-r')}</label>` : ''}</div>`;
+    }
+    // largura: colunas da conta ou do resultado, o que for maior
+    const cols = Math.max(...a.linhas.filter(l => !l.regua).map(l => (l.c || celulas(l.s)).length + (l.desloc || 0)))
+      + (a.linhas.some(l => l.sinal) ? 1 : 0);
+    const res = celulas(String(it.mostrar).replace(/\./g, '')).length;
+    return `<div class="enun arm"><span class="sr">${it.enunciado}</span><div class="armada">${armar(a.linhas)}${inp(cs[0], 'in-res', ` style="width:${(Math.max(cols, res + 1) * .95 + .3).toFixed(2)}em"`)}</div></div>`;
+  }
+
   // ---------- PRATICAR: lista de exercícios ----------
   function praticar(el, { itens, gerar, n = 10, topico, titulo = '', dica = '', aoTerminar, rotuloNovo = 'Novos exercícios' }) {
     const lista = itens || Array.from({ length: n }, () => gerar());
     const id = 'p' + (++uid);
     el.innerHTML = `${titulo ? `<h2 class="qt">${titulo}</h2>` : ''}${dica ? `<p class="dica">${dica}</p>` : ''}
-      <form class="lista" id="${id}" autocomplete="off" novalidate>
+      <form class="lista${lista.some(usaArmada) ? ' armadas' : ''}" id="${id}" autocomplete="off" novalidate>
         ${lista.map((it, i) => `<div class="row" id="${id}r${i}">
-          <div class="enun">${it.enunciado}</div>
-          <div class="ins">${inputs(it, `${id}i${i}`)}</div>
+          ${corpo(it, `${id}i${i}`)}
           <div class="st" id="${id}s${i}"></div>
           <div class="passos" id="${id}pp${i}" hidden>${passosHtml(it)}</div></div>`).join('')}
         <div class="acts">
@@ -214,7 +233,7 @@ const M = (() => {
         el.innerHTML = `<form class="desafio" autocomplete="off" novalidate>
           <div class="topo"><span>Questão ${i + 1} de ${n}</span><span class="relogio">${mmss(s)}</span></div>
           <div class="bar"><i style="width:${i / n * 100}%"></i></div>
-          <div class="enun">${it.enunciado}</div><div class="ins">${inputs(it, pre)}</div>
+          ${corpo(it, pre)}
           <div class="acts"><button type="submit" class="go">${i + 1 < n ? 'Próxima' : 'Terminar'}</button></div></form>`;
         const f = el.querySelector('form'), ins = [...f.querySelectorAll('input')];
         ins[0].focus({ preventScroll: true });
@@ -249,6 +268,6 @@ const M = (() => {
     };
   }
 
-  return { armar, chave, rnd, pick, embaralhar, fmt, fixo, ler, igual, guarda, registrar, aproveitamento, praticar, exemplo, desafio };
+  return { armar, chave, armado: () => armado, setArmado(v) { armado = !!v; guarda.set('mat-armada', armado); }, rnd, pick, embaralhar, fmt, fixo, ler, igual, guarda, registrar, aproveitamento, praticar, exemplo, desafio };
 })();
 if (typeof module !== 'undefined') module.exports = M; // permite testar no Node

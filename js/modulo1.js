@@ -111,7 +111,7 @@ const Mod1 = (() => {
     const r = op === '+' ? a + c : a - c;
     const p = passosArmados(op === '+' ? somaArmada(a, c) : subArmada(a, c));
     if (op === '−') p.push(`Prova real: ${fmt(r)} + ${fmt(c)} = ${fmt(a)} ✓`);
-    return { enunciado: `${fmt(a)} ${op} ${fmt(c)} =`, resposta: { r }, mostrar: fmt(r), passos: p, falado: `${a} ${op === '+' ? 'mais' : 'menos'} ${c}`, teclado: 'numeric' };
+    return { enunciado: `${fmt(a)} ${op} ${fmt(c)} =`, armada: { linhas: [{ s: String(a) }, { s: String(c), sinal: op }, { regua: true }] }, resposta: { r }, mostrar: fmt(r), passos: p, falado: `${a} ${op === '+' ? 'mais' : 'menos'} ${c}`, teclado: 'numeric' };
   }
 
   // ================= MULTIPLICAÇÃO =================
@@ -122,7 +122,7 @@ const Mod1 = (() => {
     else { a = rnd(13, 99); c = rnd(12, 99); if (c % 10 === 0) c++; }
     const r = a * c;
     const p = passosArmados(multArmada(a, c), c < 10 ? 'Monte a conta e multiplique da direita para a esquerda' : 'Monte a conta: o número maior em cima');
-    return { enunciado: `${fmt(a)} × ${c} =`, resposta: { r }, mostrar: fmt(r), passos: p, falado: `${a} vezes ${c}`, teclado: 'numeric' };
+    return { enunciado: `${fmt(a)} × ${c} =`, armada: { linhas: [{ s: String(a) }, { s: String(c), sinal: '×' }, { regua: true }] }, resposta: { r }, mostrar: fmt(r), passos: p, falado: `${a} vezes ${c}`, teclado: 'numeric' };
   }
 
   // ================= DIVISÃO COM RESTO =================
@@ -139,7 +139,7 @@ const Mod1 = (() => {
       `Confira: o resto é menor que o divisor (${r} < ${d}) e ${d} × ${q} + ${r} = ${fmt(D)} ✓`
     ];
     return {
-      enunciado: `${fmt(D)} ÷ ${d}`, campos: [{ chave: 'q', rotulo: 'quociente', falado: 'quociente' }, { chave: 'r', rotulo: 'resto', falado: 'resto' }],
+      enunciado: `${fmt(D)} ÷ ${d}`, armada: { chave: [D, d] }, campos: [{ chave: 'q', rotulo: 'quociente', falado: 'quociente' }, { chave: 'r', rotulo: 'resto', falado: 'resto' }],
       resposta: { q, r }, mostrar: `q = ${q}, r = ${r}`, passos: p, falado: `${D} dividido por ${d}`, teclado: 'numeric'
     };
   }
@@ -148,7 +148,7 @@ const Mod1 = (() => {
   // trabalhamos com inteiros "escalados" para não ter erro de arredondamento
   const comVirg = (I, k) => { if (!k) return String(I); const s = String(I).padStart(k + 1, '0'); return s.slice(0, -k) + ',' + s.slice(-k); };
   function decimais(nivel, op = pick(['+', '−', '×', '÷'])) {
-    const p = []; let a, c, r, enun;
+    const p = []; let a, c, r, enun, armada;
     const casas = nivel === 1 ? [1, 1] : nivel === 2 ? [pick([1, 2]), pick([1, 2])] : [2, pick([1, 2])];
     if (op === '+' || op === '−') {
       const [k1, k2] = casas;
@@ -162,7 +162,7 @@ const Mod1 = (() => {
       p.push(`Vírgula embaixo de vírgula. Complete com zeros para os dois terem ${K} casa${K > 1 ? 's' : ''} depois da vírgula${armar(base)}`);
       p.push(`Faça a conta normalmente, como se não houvesse vírgula: ${IA} ${op} ${IC} = ${IR}`);
       p.push(`Desça a vírgula para o resultado, na mesma coluna: ${b(fmt(r))}${armar([...base, { s: comVirg(IR, K), res: true }])}`);
-      enun = `${fmt(a)} ${op} ${fmt(c)} =`;
+      enun = `${fmt(a)} ${op} ${fmt(c)} =`; armada = { linhas: base };
     } else if (op === '×') {
       const k1 = casas[0], k2 = nivel === 1 ? 0 : 1;
       let A = rnd(11, nivel === 1 ? 99 : 199); if (A % 10 === 0) A++;
@@ -174,7 +174,7 @@ const Mod1 = (() => {
       p.push(`Multiplique ignorando as vírgulas: ${A} × ${C} = ${A * C}`);
       p.push(`Conte as casas decimais: ${fmt(a)} tem ${k1} e ${fmt(c)} tem ${k2} → total ${K}. Conte ${K} casa${K > 1 ? 's' : ''} da direita para a esquerda e ponha a vírgula${armar([...base, { s: comVirg(A * C, K), res: true }])}`);
       p.push(`Resultado: ${b(fmt(r))}${String(A * C).endsWith('0') ? ' (zero no fim, depois da vírgula, pode sair)' : ''}`);
-      enun = `${fmt(a)} × ${fmt(c)} =`;
+      enun = `${fmt(a)} × ${fmt(c)} =`; armada = { linhas: base };
     } else {
       // quociente "bonito" escolhido antes; o dividendo é calculado
       const kq = nivel === 3 ? 1 : pick([0, 1]), kd = nivel === 1 ? 0 : 1;
@@ -190,10 +190,10 @@ const Mod1 = (() => {
       p.push(`Monte a chave${chave(IA, IC, { dec: true, comResultado: false }).html}`);
       p.push(...ch.txt);
       p.push(`Conta pronta: ${b(fmt(r))}${ch.html}`);
-      enun = `${fmt(a)} ÷ ${fmt(c)} =`;
+      enun = `${fmt(a)} ÷ ${fmt(c)} =`; armada = { chave: [fmt(a), fmt(c)] };
     }
     const nomes = { '+': 'mais', '−': 'menos', '×': 'vezes', '÷': 'dividido por' };
-    return { enunciado: enun, resposta: { r }, mostrar: fmt(r), passos: p, falado: enun.replace(' =', '').replace(/[+−×÷]/, s => nomes[s]) };
+    return { enunciado: enun, armada, resposta: { r }, mostrar: fmt(r), passos: p, falado: enun.replace(' =', '').replace(/[+−×÷]/, s => nomes[s]) };
   }
 
   // ================= REGRA DE SINAIS =================
