@@ -7,7 +7,7 @@
 <meta name="description" content="Tabuada, adição, subtração, multiplicação, divisão com resto, decimais, regra de sinais e expressões numéricas. Exercícios gerados na hora, com correção passo a passo. Grátis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
 <header><div class="in">
@@ -25,7 +25,6 @@
     <h2 id="escolha-t">Escolha o assunto</h2>
     <div class="chips" id="topicos"></div>
     <div class="nivel" id="nivel-box"><span>Nível:</span><div class="chips" id="nivel"></div></div>
-    <label class="opt" id="arm-box"><input type="checkbox" id="arm"> Montar as contas (armadas), com a resposta embaixo do traço</label>
     <div id="tab-opcoes" hidden>
       <div class="chips" id="tab-op" style="margin-top:14px">
         <button type="button" data-op="x">× Multiplicação</button>
@@ -41,8 +40,8 @@
 
 <footer>Exercícios gerados pelo próprio app, com explicações escritas para ele. Seu progresso fica salvo só neste aparelho.</footer>
 
-<script src="js/motor.js?v=5"></script>
-<script src="js/modulo1.js?v=5"></script>
+<script src="js/motor.js?v=6"></script>
+<script src="js/modulo1.js?v=6"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -75,8 +74,6 @@ function desenharEscolha() {
   $('nivel-box').hidden = tabPratica || est.modo === 'aprender';
   $('nivel').innerHTML = NIVEIS.map((n, i) => `<button type="button" data-n="${i + 1}" aria-pressed="${est.nivel === i + 1}">${n}</button>`).join('');
   $('tab-opcoes').hidden = !tabPratica;
-  $('arm-box').hidden = est.modo === 'aprender' || (est.modo === 'praticar' && !['adicao', 'multiplicacao', 'divisao', 'decimais'].includes(est.topico));
-  $('arm').checked = M.armado();
   if (tabPratica) {
     $('tab-op').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.op === est.op));
     $('nums').innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(n =>
@@ -119,7 +116,6 @@ $('nivel').addEventListener('click', e => { const b = e.target.closest('button')
 $('tab-op').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.op = b.dataset.op; desenharEscolha(); desenharConteudo(); } });
 $('nums').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.t = +b.dataset.n; desenharEscolha(); desenharConteudo(); } });
 $('mix').addEventListener('change', desenharConteudo);
-$('arm').addEventListener('change', () => { M.setArmado($('arm').checked); desenharConteudo(); });
 window.addEventListener('hashchange', () => { lerHash(); desenharEscolha(); desenharConteudo(); });
 lerHash(); tudo();
 }
