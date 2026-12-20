@@ -1,0 +1,35 @@
+# Matemática para concursos (grátis)
+
+App gratuito para aprender e praticar Matemática básica de concursos.
+Começou como um treino de tabuada e agora cresce em módulos.
+
+**Acesse:** https://lellisjr88.github.io/tabuada/
+
+## Como funciona
+
+- Os exercícios são **gerados pelo código**, com números sorteados: a prática não acaba e nada é copiado de apostila.
+- Quando você erra, o app mostra o **passo a passo** daquela conta.
+- Cada módulo tem três modos: **Aprender** (explicação curta + exemplo que se revela passo a passo), **Praticar** (lista de exercícios com correção) e **Desafio** (10 contas misturadas, com cronômetro e recorde).
+- O progresso fica salvo no próprio navegador (localStorage), sem cadastro.
+
+## Módulos
+
+| Módulo | Situação |
+|---|---|
+| 1. Operações básicas (tabuada, 4 operações, divisão com resto, decimais, regra de sinais, expressões) | ✅ |
+| 2. Divisibilidade e frações | em breve |
+| 3. Proporção e porcentagem | em breve |
+| 4. Potências e raízes | em breve |
+| 5. Álgebra | em breve |
+
+## Estrutura
+
+```
+index.html        página inicial
+modulo1.html      Módulo 1
+css/app.css       visual compartilhado
+js/motor.js       motor de exercícios (lista, correção, passo a passo, desafio, progresso)
+js/modulo1.js     geradores e textos do Módulo 1
+```
+
+Site estático: não precisa de instalação nem servidor. Para testar no computador, abra o `index.html` no navegador.

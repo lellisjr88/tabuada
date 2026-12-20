@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 1 · Operações básicas — Matemática para concursos</title>
+<meta name="description" content="Tabuada, adição, subtração, multiplicação, divisão com resto, decimais, regra de sinais e expressões numéricas. Exercícios gerados na hora, com correção passo a passo. Grátis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header><div class="in">
+  <a class="voltar" href="./">← Início</a>
+  <h1>Módulo 1 · Operações básicas</h1>
+  <div class="tabs" role="tablist" aria-label="Modo de estudo">
+    <button role="tab" data-modo="aprender" aria-selected="false">Aprender</button>
+    <button role="tab" data-modo="praticar" aria-selected="true">Praticar</button>
+    <button role="tab" data-modo="desafio" aria-selected="false">Desafio</button>
+  </div>
+</div></header>
+
+<main role="tabpanel">
+  <section class="card" id="escolha">
+    <h2 id="escolha-t">Escolha o assunto</h2>
+    <div class="chips" id="topicos"></div>
+    <div class="nivel" id="nivel-box"><span>Nível:</span><div class="chips" id="nivel"></div></div>
+    <div id="tab-opcoes" hidden>
+      <div class="chips" id="tab-op" style="margin-top:14px">
+        <button type="button" data-op="x">× Multiplicação</button>
+        <button type="button" data-op="d">÷ Divisão</button>
+      </div>
+      <div class="nums" id="nums"></div>
+      <label class="opt"><input type="checkbox" id="mix"> Embaralhar a ordem das contas</label>
+    </div>
+  </section>
+  <section class="card texto" id="texto" hidden></section>
+  <section class="card" id="area"></section>
+</main>
+
+<footer>Exercícios gerados pelo próprio app, com explicações escritas para ele. Seu progresso fica salvo só neste aparelho.</footer>
+
+<script src="js/motor.js"></script>
+<script src="js/modulo1.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const T = Mod1.TOPICOS, NIVEIS = ['Fácil', 'Médio', 'Difícil'];
+const est = { modo: 'praticar', topico: 'tabuada', nivel: M.guarda.get('mat-nivel', 1), op: 'x', t: 1 };
+
+// recordes da tabuada: mesma chave do app antigo, para ninguém perder as estrelas
+const RK = 'tabuada-recordes';
+const best = M.guarda.get(RK, {});
+for (const k of Object.keys(best)) if (/^\d+$/.test(k)) { best['x' + k] = best[k]; delete best[k]; }
+
+// lê o endereço: modulo1.html#praticar/decimais
+function lerHash() {
+  const [m, t] = location.hash.slice(1).split('/');
+  if (['aprender', 'praticar', 'desafio'].includes(m)) est.modo = m;
+  if (T.some(x => x.id === t)) est.topico = t;
+}
+function gravarHash() { history.replaceState(null, '', '#' + est.modo + (est.modo === 'desafio' ? '' : '/' + est.topico)); }
+
+function desenharEscolha() {
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.modo === est.modo));
+  const desafio = est.modo === 'desafio';
+  $('escolha-t').textContent = desafio ? 'Desafio com todos os assuntos do módulo' : 'Escolha o assunto';
+  $('topicos').hidden = desafio;
+  $('topicos').innerHTML = T.map(x => {
+    const p = M.aproveitamento(x.id);
+    return `<button type="button" data-t="${x.id}" aria-pressed="${x.id === est.topico}">${x.nome}${p !== null && est.modo === 'praticar' ? `<small>${p}%</small>` : ''}</button>`;
+  }).join('');
+  const tabPratica = est.modo === 'praticar' && est.topico === 'tabuada';
+  $('nivel-box').hidden = tabPratica || est.modo === 'aprender';
+  $('nivel').innerHTML = NIVEIS.map((n, i) => `<button type="button" data-n="${i + 1}" aria-pressed="${est.nivel === i + 1}">${n}</button>`).join('');
+  $('tab-opcoes').hidden = !tabPratica;
+  if (tabPratica) {
+    $('tab-op').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.op === est.op));
+    $('nums').innerHTML = Array.from({ length: 12 }, (_, i) => i + 1).map(n =>
+      `<button type="button" data-n="${n}" aria-pressed="${n === est.t}">${n}${best[est.op + n] === 10 ? '<small>★</small>' : ''}</button>`).join('');
+  }
+}
+
+function desenharConteudo() {
+  const top = T.find(x => x.id === est.topico), area = $('area');
+  $('texto').hidden = est.modo !== 'aprender';
+  if (est.modo === 'aprender') {
+    $('texto').innerHTML = `<h2>${top.nome}</h2>${top.texto}`;
+    area.innerHTML = '<h2>Exemplo passo a passo</h2><div id="ex"></div>';
+    M.exemplo($('ex'), () => top.gerar(2));
+  } else if (est.modo === 'praticar' && top.id === 'tabuada') {
+    let ms = Array.from({ length: 10 }, (_, i) => i + 1);
+    if ($('mix').checked) ms = M.embaralhar(ms);
+    M.praticar(area, {
+      itens: ms.map(m => Mod1.tabuada(est.op, est.t, m)), topico: 'tabuada', rotuloNovo: 'Tentar de novo',
+      titulo: (est.op === 'x' ? 'Tabuada do ' : 'Divisão por ') + `<span>${est.t}</span>`,
+      aoTerminar(ok, n) {
+        if (n === 10 && ok > (best[est.op + est.t] || 0)) { best[est.op + est.t] = ok; M.guarda.set(RK, best); desenharEscolha(); }
+      }
+    });
+  } else if (est.modo === 'praticar') {
+    M.praticar(area, {
+      gerar: () => top.gerar(est.nivel), n: top.id === 'expressoes' ? 6 : 10, topico: top.id,
+      titulo: top.nome, dica: top.id === 'decimais' ? 'Use vírgula para os decimais, por exemplo 3,75.' : top.id === 'sinais' ? 'Escreva o sinal de menos quando o resultado for negativo, por exemplo −8 ou -8.' : ''
+    });
+  } else {
+    const assuntos = T.filter(x => x.id !== 'tabuada');
+    M.desafio(area, { gerar: () => M.pick(assuntos).gerar(est.nivel), n: 10, chave: 'mod1-n' + est.nivel, nome: 'Módulo 1 · ' + NIVEIS[est.nivel - 1] });
+  }
+}
+
+const tudo = () => { gravarHash(); desenharEscolha(); desenharConteudo(); };
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.modo = b.dataset.modo; tudo(); } });
+$('topicos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.topico = b.dataset.t; tudo(); } });
+$('nivel').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.nivel = +b.dataset.n; M.guarda.set('mat-nivel', est.nivel); desenharEscolha(); desenharConteudo(); } });
+$('tab-op').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.op = b.dataset.op; desenharEscolha(); desenharConteudo(); } });
+$('nums').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.t = +b.dataset.n; desenharEscolha(); desenharConteudo(); } });
+$('mix').addEventListener('change', desenharConteudo);
+window.addEventListener('hashchange', () => { lerHash(); desenharEscolha(); desenharConteudo(); });
+lerHash(); tudo();
+}
+</script>
+</body>
+</html>
