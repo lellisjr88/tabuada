@@ -129,25 +129,3 @@ footer{max-width:820px;margin:0 auto 40px;padding:0 16px;color:var(--soft);font-
 .chave .qq{padding:2px 12px;color:var(--ok)}
 .texto .conta,.texto .chave{margin-left:8px}
 .ex-lado{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:flex-start}
-
-/* Perguntas armadas */
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.lista.armadas{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.lista.armadas .acts{grid-column:1/-1}
-.lista.armadas .row{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;border-color:var(--line);background:var(--bg)}
-.lista.armadas .passos{align-self:stretch;flex-basis:auto}
-.lista.armadas .row:has(.passos:not([hidden])){grid-column:1/-1}
-.lista.armadas .st{flex:0 0 auto}
-.enun.arm{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.armada{display:inline-flex;flex-direction:column;align-items:flex-end}
-.armada .conta{margin:0}
-.in-res,.in-q{font:600 26px/1.2 Fredoka,Nunito,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--sup);border:2px dashed var(--line);border-radius:10px;height:44px;margin-top:6px}
-.in-res{text-align:right;letter-spacing:.32em;padding:0 0 0 4px}
-.in-q{width:4.2em;text-align:left;padding:0 6px;margin:2px 0 0}
-.in-q::placeholder{font:600 13px Nunito,sans-serif;color:var(--soft);letter-spacing:0}
-.in-res:focus,.in-q:focus{outline:none;border:2px solid var(--acc)}
-.enun.arm .chave{margin:0}
-.enun.arm .chave .qq{padding:0 0 0 4px}
-.resto input{width:80px;height:44px}
-.row.bad .in-res:not(:placeholder-shown),.row.bad .in-q:not(:placeholder-shown){text-decoration:line-through;color:var(--bad)}
-.desafio .enun.arm{margin:6px 0 14px}
