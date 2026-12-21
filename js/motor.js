@@ -1,6 +1,8 @@
 /* Motor de exercícios — App de Matemática gratuito
    Cada assunto tem um gerador que devolve um "item":
-   { enunciado, campos?, resposta:{chave:valor}, mostrar, passos:[html], falado, teclado? }
+   { enunciado, campos?, resposta:{chave:valor}, mostrar, passos:[html], falado, teclado?, nota?, quase? }
+   campo: { chave, rotulo?, falado?, opcoes?:[{v:número, t:texto}] } — com opcoes vira uma lista de escolha
+   nota: lembrete mostrado no Desafio; quase(valores): aviso para resposta quase certa (ex.: falta simplificar)
    O motor cuida de: lista de prática, correção, passo a passo do erro,
    exemplo animado (Aprender), desafio com cronômetro e progresso salvo. */
 'use strict';
@@ -104,20 +106,35 @@ const M = (() => {
   }
 
   let uid = 0;
+  // sorteia n itens evitando repetir a mesma pergunta na lista
+  function sortear(gerar, n) {
+    const v = [], ja = new Set();
+    for (let t = 0; v.length < n; t++) { const it = gerar(); if (ja.has(it.enunciado) && t < n * 20) continue; ja.add(it.enunciado); v.push(it); }
+    return v;
+  }
   const campos = it => it.campos || [{ chave: 'r' }];
   const passosHtml = it => `<ol class="pp">${it.passos.map(p => `<li>${p}</li>`).join('')}</ol>`;
   function confere(it, valores) {
     return campos(it).every(c => { const v = ler(valores[c.chave]); return !isNaN(v) && igual(v, it.resposta[c.chave]); });
   }
+  const CAMPO = 'input,select', ehCampo = e => e.matches(CAMPO);
+  // aviso de "quase certo" e texto do que a pessoa respondeu
+  function aviso(it, vals) {
+    if (!it.quase) return '';
+    const v = {}; for (const c of campos(it)) v[c.chave] = ler(vals[c.chave]);
+    return it.quase(v) || '';
+  }
+  function dito(c, val) { const o = c.opcoes && c.opcoes.find(o => String(o.v) === val); return (c.rotulo ? c.rotulo + ' ' : '') + (o ? o.t : val.trim() || '—'); }
   function inputs(it, pre) {
-    return campos(it).map(c =>
-      `<label class="campo">${c.rotulo ? `<span>${c.rotulo}</span>` : ''}<input id="${pre}${c.chave}" data-k="${c.chave}" inputmode="${it.teclado || 'decimal'}" maxlength="12" aria-label="${(c.falado || c.rotulo || 'resposta')} de ${it.falado}"></label>`
+    return campos(it).map(c => c.opcoes
+      ? `<label class="campo">${c.rotulo ? `<span>${c.rotulo}</span>` : ''}<select id="${pre}${c.chave}" data-k="${c.chave}" aria-label="${(c.falado || c.rotulo || 'resposta')} de ${it.falado}"><option value="">Escolha</option>${c.opcoes.map(o => `<option value="${o.v}">${o.t}</option>`).join('')}</select></label>`
+      : `<label class="campo">${c.rotulo ? `<span>${c.rotulo}</span>` : ''}<input id="${pre}${c.chave}" data-k="${c.chave}" inputmode="${it.teclado || 'decimal'}" maxlength="12" aria-label="${(c.falado || c.rotulo || 'resposta')} de ${it.falado}"></label>`
     ).join('');
   }
 
   // ---------- PRATICAR: lista de exercícios ----------
   function praticar(el, { itens, gerar, n = 10, topico, titulo = '', dica = '', aoTerminar, rotuloNovo = 'Novos exercícios' }) {
-    const lista = itens || Array.from({ length: n }, () => gerar());
+    const lista = itens || sortear(gerar, n);
     const id = 'p' + (++uid);
     el.innerHTML = `${titulo ? `<h2 class="qt">${titulo}</h2>` : ''}${dica ? `<p class="dica">${dica}</p>` : ''}
       <form class="lista" id="${id}" autocomplete="off" novalidate>
@@ -133,15 +150,15 @@ const M = (() => {
         </div>
       </form>
       <div class="placar" hidden aria-live="polite"><div class="big"></div><div><p></p><div class="bar"><i></i></div></div></div>`;
-    const f = el.querySelector('form'), todos = () => [...f.querySelectorAll('input')];
+    const f = el.querySelector('form'), todos = () => [...f.querySelectorAll(CAMPO)];
     const primeiro = todos()[0]; if (primeiro) primeiro.focus({ preventScroll: true });
 
     // Enter vai para o próximo campo; no último, envia
     f.addEventListener('keydown', e => {
-      if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+      if (e.key !== 'Enter' || !ehCampo(e.target)) return;
       e.preventDefault();
       const ins = todos(), k = ins.indexOf(e.target);
-      if (ins[k + 1] && !ins[k + 1].readOnly) ins[k + 1].focus(); else f.requestSubmit();
+      if (ins[k + 1] && !ins[k + 1].readOnly && !ins[k + 1].disabled) ins[k + 1].focus(); else f.requestSubmit();
     });
 
     f.addEventListener('submit', e => {
@@ -149,12 +166,13 @@ const M = (() => {
       let ok = 0; const errados = [];
       lista.forEach((it, i) => {
         const vals = {}; let vazio = true;
-        for (const c of campos(it)) { const inp = el.querySelector(`#${id}i${i}${c.chave}`); vals[c.chave] = inp.value; if (inp.value.trim()) vazio = false; inp.readOnly = true; }
+        for (const c of campos(it)) { const inp = el.querySelector(`#${id}i${i}${c.chave}`); vals[c.chave] = inp.value; if (inp.value.trim()) vazio = false; if (c.opcoes) inp.disabled = true; else inp.readOnly = true; }
         const row = el.querySelector(`#${id}r${i}`), st = el.querySelector(`#${id}s${i}`);
         if (confere(it, vals)) { ok++; row.className = 'row ok'; st.textContent = '✓ Acertou!'; }
         else {
           errados.push(it); row.className = 'row bad';
-          st.innerHTML = `${vazio ? '✗ Em branco — correto:' : '✗ Errou — correto:'}<b>${it.mostrar}</b><button type="button" class="ver" aria-expanded="false" aria-controls="${id}pp${i}">Ver passo a passo</button>`;
+          const av = aviso(it, vals);
+          st.innerHTML = `${vazio ? '✗ Em branco — correto:' : av ? `✗ ${av} — correto:` : '✗ Errou — correto:'}<b>${it.mostrar}</b><button type="button" class="ver" aria-expanded="false" aria-controls="${id}pp${i}">Ver passo a passo</button>`;
           if (!vazio && topico) registrarErro(topico, it);
         }
       });
@@ -206,7 +224,7 @@ const M = (() => {
       ${rec ? `<p>Seu recorde: <b>${rec.ok}/${n}</b> em <b>${mmss(rec.s)}</b></p>` : ''}
       <div class="acts"><button type="button" class="go">Começar</button></div>`;
     el.querySelector('.go').onclick = () => {
-      const lista = Array.from({ length: n }, () => gerar()), resp = [];
+      const lista = sortear(gerar, n), resp = [];
       let i = 0, s = 0; const ini = Date.now();
       const timer = setInterval(() => { if (!el.isConnected || !el.querySelector('.relogio')) return clearInterval(timer); s = Math.floor((Date.now() - ini) / 1000); el.querySelector('.relogio').textContent = mmss(s); }, 500);
       const pergunta = () => {
@@ -214,11 +232,11 @@ const M = (() => {
         el.innerHTML = `<form class="desafio" autocomplete="off" novalidate>
           <div class="topo"><span>Questão ${i + 1} de ${n}</span><span class="relogio">${mmss(s)}</span></div>
           <div class="bar"><i style="width:${i / n * 100}%"></i></div>
-          <div class="enun">${it.enunciado}</div><div class="ins">${inputs(it, pre)}</div>
+          <div class="enun">${it.enunciado}</div>${it.nota ? `<p class="dica">${it.nota}</p>` : ''}<div class="ins">${inputs(it, pre)}</div>
           <div class="acts"><button type="submit" class="go">${i + 1 < n ? 'Próxima' : 'Terminar'}</button></div></form>`;
-        const f = el.querySelector('form'), ins = [...f.querySelectorAll('input')];
+        const f = el.querySelector('form'), ins = [...f.querySelectorAll(CAMPO)];
         ins[0].focus({ preventScroll: true });
-        f.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; e.preventDefault(); const k = ins.indexOf(e.target); if (ins[k + 1]) ins[k + 1].focus(); else f.requestSubmit(); });
+        f.addEventListener('keydown', e => { if (e.key !== 'Enter' || !ehCampo(e.target)) return; e.preventDefault(); const k = ins.indexOf(e.target); if (ins[k + 1]) ins[k + 1].focus(); else f.requestSubmit(); });
         f.onsubmit = e => {
           e.preventDefault();
           const vals = {}; ins.forEach(x => vals[x.dataset.k] = x.value); resp.push(vals);
@@ -231,9 +249,10 @@ const M = (() => {
         const linhas = lista.map((it, k) => {
           const certo = confere(it, resp[k]); if (certo) ok++;
           else if (Object.values(resp[k]).some(v => v.trim())) registrarErro(chave, it);
-          const dado = campos(it).map(c => (c.rotulo ? c.rotulo + ' ' : '') + (resp[k][c.chave].trim() || '—')).join('  ');
+          const dado = campos(it).map(c => dito(c, resp[k][c.chave])).join('  ');
+          const av = certo ? '' : aviso(it, resp[k]);
           return `<div class="row ${certo ? 'ok' : 'bad'}"><div class="enun">${it.enunciado}</div>
-            <div class="st">${certo ? '✓ ' + dado : `✗ Você: ${dado} — correto:<b>${it.mostrar}</b><button type="button" class="ver" aria-expanded="false" aria-controls="dz${k}">Ver passo a passo</button>`}</div>
+            <div class="st">${certo ? '✓ ' + dado : `✗ Você: ${dado}${av ? ` (${av.toLowerCase()})` : ''} — correto:<b>${it.mostrar}</b><button type="button" class="ver" aria-expanded="false" aria-controls="dz${k}">Ver passo a passo</button>`}</div>
             ${certo ? '' : `<div class="passos" id="dz${k}" hidden>${passosHtml(it)}</div>`}</div>`;
         }).join('');
         const novo = !rec || ok > rec.ok || (ok === rec.ok && s < rec.s);
