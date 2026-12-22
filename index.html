@@ -7,7 +7,7 @@
 <meta name="description" content="Matemática grátis, do básico à álgebra, para escola, ENEM e concursos: exercícios gerados na hora, correção com passo a passo, modo desafio com cronômetro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=7">
+<link rel="stylesheet" href="css/app.css?v=8">
 </head>
 <body>
 <header><div class="in">
@@ -31,7 +31,11 @@
       <p>Critérios, primos, fatoração, MMC e MDC, frações, números mistos e dízimas.</p>
       <span class="tag" id="p2">Disponível</span>
     </a>
-    <div class="mod off"><div class="n">Módulo 3</div><h3>Proporção e porcentagem</h3><p>Razão, regra de três, aumentos e descontos.</p><span class="tag">Em breve</span></div>
+    <a class="mod" href="modulo3.html#aprender/razao">
+      <div class="n">Módulo 3</div><h3>Proporção e porcentagem</h3>
+      <p>Razão, proporção, regra de três, porcentagem, aumentos e descontos.</p>
+      <span class="tag" id="p3">Disponível</span>
+    </a>
     <div class="mod off"><div class="n">Módulo 4</div><h3>Potências e raízes</h3><p>Propriedades, notação científica, radicais.</p><span class="tag">Em breve</span></div>
     <div class="mod off"><div class="n">Módulo 5</div><h3>Álgebra</h3><p>Equações, sistemas, 2º grau.</p><span class="tag">Em breve</span></div>
   </div>
@@ -39,12 +43,13 @@
 
 <footer>Os exercícios são gerados pelo próprio app e as explicações foram escritas para ele. Seu progresso fica salvo só neste aparelho. Código no <a href="https://github.com/lellisjr88/tabuada">GitHub</a>.</footer>
 
-<script src="js/motor.js?v=7"></script>
+<script src="js/motor.js?v=8"></script>
 <script>
 {
   const mods = {
     p1: ['tabuada', 'adicao', 'multiplicacao', 'divisao', 'decimais', 'sinais', 'expressoes'],
-    p2: ['divisibilidade', 'primos', 'fatoracao', 'divisores', 'mmcmdc', 'situacoes', 'fracoes', 'mistos', 'dizimas']
+    p2: ['divisibilidade', 'primos', 'fatoracao', 'divisores', 'mmcmdc', 'situacoes', 'fracoes', 'mistos', 'dizimas'],
+    p3: ['razao', 'proporcao', 'grandezas', 'divprop', 'regra3', 'composta', 'porcentagem', 'variacao', 'sucessivos']
   };
   const p = M.guarda.get('mat-progresso', {});
   for (const [el, ids] of Object.entries(mods)) {
