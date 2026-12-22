@@ -1,7 +1,7 @@
 /* Motor de exercícios — App de Matemática gratuito
    Cada assunto tem um gerador que devolve um "item":
    { enunciado, campos?, resposta:{chave:valor}, mostrar, passos:[html], falado, teclado?, nota?, quase? }
-   campo: { chave, rotulo?, falado?, opcoes?:[{v:número, t:texto}] } — com opcoes vira uma lista de escolha
+   campo: { chave, rotulo?, depois?:unidade após o campo, falado?, opcoes?:[{v:número, t:texto}] } — com opcoes vira uma lista de escolha
    nota: lembrete mostrado no Desafio; quase(valores): aviso para resposta quase certa (ex.: falta simplificar)
    O motor cuida de: lista de prática, correção, passo a passo do erro,
    exemplo animado (Aprender), desafio com cronômetro e progresso salvo. */
@@ -19,7 +19,7 @@ const M = (() => {
 
   // lê o que a pessoa digitou: aceita "3,5", "−4", "+7", "1.234"
   function ler(s) {
-    s = String(s).trim().replace(/\s/g, '').replace(/[−–]/g, '-');
+    s = String(s).trim().replace(/\s/g, '').replace(/^R\$/i, '').replace(/%$/, '').replace(/[−–]/g, '-');
     if (!s) return NaN;
     if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
     else if (/^[-+]?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
@@ -124,11 +124,11 @@ const M = (() => {
     const v = {}; for (const c of campos(it)) v[c.chave] = ler(vals[c.chave]);
     return it.quase(v) || '';
   }
-  function dito(c, val) { const o = c.opcoes && c.opcoes.find(o => String(o.v) === val); return (c.rotulo ? c.rotulo + ' ' : '') + (o ? o.t : val.trim() || '—'); }
+  function dito(c, val) { const o = c.opcoes && c.opcoes.find(o => String(o.v) === val); return (c.rotulo ? c.rotulo + ' ' : '') + (o ? o.t : val.trim() || '—') + (!o && c.depois && val.trim() ? (c.depois === '%' ? '' : ' ') + c.depois.replace('%', /%\s*$/.test(val) ? '' : '%') : ''); }
   function inputs(it, pre) {
     return campos(it).map(c => c.opcoes
       ? `<label class="campo">${c.rotulo ? `<span>${c.rotulo}</span>` : ''}<select id="${pre}${c.chave}" data-k="${c.chave}" aria-label="${(c.falado || c.rotulo || 'resposta')} de ${it.falado}"><option value="">Escolha</option>${c.opcoes.map(o => `<option value="${o.v}">${o.t}</option>`).join('')}</select></label>`
-      : `<label class="campo">${c.rotulo ? `<span>${c.rotulo}</span>` : ''}<input id="${pre}${c.chave}" data-k="${c.chave}" inputmode="${it.teclado || 'decimal'}" maxlength="12" aria-label="${(c.falado || c.rotulo || 'resposta')} de ${it.falado}"></label>`
+      : `<label class="campo">${c.rotulo ? `<span>${c.rotulo}</span>` : ''}<input id="${pre}${c.chave}" data-k="${c.chave}" inputmode="${it.teclado || 'decimal'}" maxlength="12" aria-label="${(c.falado || c.rotulo || 'resposta')} de ${it.falado}">${c.depois ? `<span>${c.depois}</span>` : ''}</label>`
     ).join('');
   }
 
