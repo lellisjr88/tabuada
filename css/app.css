@@ -160,3 +160,26 @@ footer{max-width:820px;margin:0 auto 40px;padding:0 16px;color:var(--soft);font-
 .crivo .c3{background:light-dark(#ffe2da,#4a2419)}
 .crivo .c5{background:light-dark(#fff1a8,#4a3d00)}
 .crivo .c7{background:light-dark(#efdcfb,#3c2350)}
+
+/* Regra de três: tabela, setas e montador */
+.tr3{border-collapse:collapse;margin:8px 0}
+.tr3 th,.tr3 td,.texto .tr3 th,.texto .tr3 td{border:2px solid var(--line);padding:4px 14px;text-align:center;font:600 19px Fredoka,Nunito,sans-serif}
+.tr3 th,.texto .tr3 th{font:800 14px/1.25 Nunito,system-ui,sans-serif;color:var(--soft)}
+.tr3 .st3 td,.texto .tr3 .st3 td{border-color:transparent;font-size:26px;line-height:1.1;color:var(--soft)}
+.tr3 .st3 td.d,.texto .tr3 .st3 td.d{color:var(--ok)}
+.tr3 .st3 td.i,.texto .tr3 .st3 td.i{color:var(--main)}
+.rola{overflow-x:auto}
+.mont input{width:84px;height:46px;font:600 20px Fredoka,sans-serif;text-align:center;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.mont td input{padding:0}
+.mont .tr3 td{padding:4px 8px}
+.mont input:focus{border-color:var(--acc);outline:none}
+.mont input.ruim{border-color:var(--bad);background:var(--badbg)}
+.prob3{margin:0 0 8px;font-weight:600;font-size:18px}
+.perg3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0;font-weight:800}
+.eq3{font:500 26px Fredoka,sans-serif;margin:10px 0}
+.msg3{margin:12px 0 0;padding:10px 14px;border-radius:10px;border-left:5px solid var(--acc);background:var(--bg)}
+.msg3.bom{border-color:var(--ok);background:var(--okbg)}
+.msg3.mau{border-color:var(--bad);background:var(--badbg)}
+.mont ol.pp{margin-top:12px}
+@media(max-width:480px){.mont input{width:64px}.mont .tr3 td{padding:4px}.tr3 th,.texto .tr3 th{padding:4px 5px;font-size:12px}.tr3 td,.texto .tr3 td{padding:4px 6px}.texto td,.texto th{padding:4px 8px}.passos{padding:10px}}
+mark:has(.fr){display:inline-block}
