@@ -1,4 +1,4 @@
-# Passo Certo Matemática
+# ELNY Matemática
 
 Grátis, do básico à álgebra. Para escola, ENEM e concursos.
 
