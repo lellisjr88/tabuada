@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Módulo 4 · Potências e raízes — Passo Certo Matemática</title>
+<meta name="description" content="Potências, propriedades, expoente negativo e fracionário, notação científica, raízes, simplificação de radicais e racionalização. Exercícios gerados na hora, com correção passo a passo. Grátis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=9">
+</head>
+<body>
+<header><div class="in">
+  <a class="voltar" href="./">← Início</a>
+  <h1>Módulo 4 · Potências e raízes</h1>
+  <div class="tabs" role="tablist" aria-label="Modo de estudo">
+    <button role="tab" data-modo="aprender" aria-selected="false">Aprender</button>
+    <button role="tab" data-modo="praticar" aria-selected="true">Praticar</button>
+    <button role="tab" data-modo="desafio" aria-selected="false">Desafio</button>
+  </div>
+</div></header>
+
+<main role="tabpanel">
+  <section class="card" id="escolha">
+    <h2 id="escolha-t">Escolha o assunto</h2>
+    <div class="chips" id="topicos"></div>
+    <div class="nivel" id="nivel-box"><span>Nível:</span><div class="chips" id="nivel"></div></div>
+  </section>
+  <section class="card texto" id="texto" hidden></section>
+  <section class="card" id="extra" hidden></section>
+  <section class="card" id="area"></section>
+</main>
+
+<footer>Exercícios gerados pelo próprio app, com explicações escritas para ele. Seu progresso fica salvo só neste aparelho.</footer>
+
+<script src="js/motor.js?v=9"></script>
+<script src="js/modulo4.js?v=9"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const T = Mod4.TOPICOS, NIVEIS = ['Fácil', 'Médio', 'Difícil'];
+const est = { modo: 'praticar', topico: T[0].id, nivel: M.guarda.get('mat-nivel', 1) };
+
+// lê o endereço: modulo4.html#praticar/raizes
+function lerHash() {
+  const [m, t] = location.hash.slice(1).split('/');
+  if (['aprender', 'praticar', 'desafio'].includes(m)) est.modo = m;
+  if (T.some(x => x.id === t)) est.topico = t;
+}
+function gravarHash() { history.replaceState(null, '', '#' + est.modo + (est.modo === 'desafio' ? '' : '/' + est.topico)); }
+
+function desenharEscolha() {
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.modo === est.modo));
+  const desafio = est.modo === 'desafio';
+  $('escolha-t').textContent = desafio ? 'Desafio com todos os assuntos do módulo' : 'Escolha o assunto';
+  $('topicos').hidden = desafio;
+  $('topicos').innerHTML = T.map(x => {
+    const p = M.aproveitamento(x.id);
+    return `<button type="button" data-t="${x.id}" aria-pressed="${x.id === est.topico}">${x.nome}${p !== null && est.modo === 'praticar' ? `<small>${p}%</small>` : ''}</button>`;
+  }).join('');
+  $('nivel-box').hidden = est.modo === 'aprender';
+  $('nivel').innerHTML = NIVEIS.map((n, i) => `<button type="button" data-n="${i + 1}" aria-pressed="${est.nivel === i + 1}">${n}</button>`).join('');
+}
+
+function desenharConteudo() {
+  const top = T.find(x => x.id === est.topico), area = $('area');
+  $('texto').hidden = est.modo !== 'aprender';
+  $('extra').hidden = est.modo !== 'aprender' || !top.extra;
+  if (est.modo === 'aprender') {
+    $('texto').innerHTML = `<h2>${top.nome}</h2>${top.texto}`;
+    area.innerHTML = '<h2>Exemplo passo a passo</h2><div id="ex"></div>';
+    M.exemplo($('ex'), () => top.gerar(2));
+    if (top.extra) top.extra($('extra'));
+  } else if (est.modo === 'praticar') {
+    M.praticar(area, {
+      gerar: () => top.gerar(est.nivel), n: top.n || 10, topico: top.id, titulo: top.nome, dica: top.dica || ''
+    });
+  } else {
+    M.desafio(area, { gerar: () => M.pick(T).gerar(est.nivel), n: 10, chave: 'mod4-n' + est.nivel, nome: 'Módulo 4 · ' + NIVEIS[est.nivel - 1] });
+  }
+}
+
+const tudo = () => { gravarHash(); desenharEscolha(); desenharConteudo(); };
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.modo = b.dataset.modo; tudo(); } });
+$('topicos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.topico = b.dataset.t; tudo(); } });
+$('nivel').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.nivel = +b.dataset.n; M.guarda.set('mat-nivel', est.nivel); desenharEscolha(); desenharConteudo(); } });
+window.addEventListener('hashchange', () => { lerHash(); desenharEscolha(); desenharConteudo(); });
+lerHash(); tudo();
+}
+</script>
+</body>
+</html>

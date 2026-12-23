@@ -21,7 +21,7 @@ Começou como um treino de tabuada e agora cresce em módulos.
 | 1. Operações básicas (tabuada, 4 operações, divisão com resto, decimais, regra de sinais, expressões) | ✅ |
 | 2. Divisibilidade e frações (critérios, primos com crivo clicável, fatoração, divisores, MMC e MDC, situações-problema, frações, números mistos, dízimas) | ✅ |
 | 3. Proporção e porcentagem (razão, proporção, direta ou inversa, divisão proporcional, regra de três simples e composta com montador de tabela, porcentagem, aumentos e descontos, variações sucessivas) | ✅ |
-| 4. Potências e raízes | em breve |
+| 4. Potências e raízes (potências, propriedades, expoente negativo e fracionário, notação científica com a vírgula que anda, raízes, simplificação com formação de pares, contas com radicais, racionalização) | ✅ |
 | 5. Álgebra | em breve |
 
 ## Estrutura
@@ -31,11 +31,13 @@ index.html        página inicial
 modulo1.html      Módulo 1
 modulo2.html      Módulo 2
 modulo3.html      Módulo 3
+modulo4.html      Módulo 4
 css/app.css       visual compartilhado
 js/motor.js       motor de exercícios (lista, correção, passo a passo, desafio, progresso)
 js/modulo1.js     geradores e textos do Módulo 1
 js/modulo2.js     geradores e textos do Módulo 2
 js/modulo3.js     geradores e textos do Módulo 3
+js/modulo4.js     geradores e textos do Módulo 4
 ```
 
 Site estático: não precisa de instalação nem servidor. Para testar no computador, abra o `index.html` no navegador.
