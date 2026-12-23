@@ -337,7 +337,7 @@ const Mod1 = (() => {
     {
       id: 'divisao', nome: 'Divisão com resto', gerar: n => divisao(n),
       texto: `<p>Numa divisão temos: <b>dividendo</b> (D), <b>divisor</b> (d), <b>quociente</b> (q) e <b>resto</b> (r). Eles sempre se ligam assim:</p>
-      <div class="regra" style="font-size:22px;font-family:Fredoka,sans-serif">D = d × q + r</div>
+      <div class="regra" style="font-size:22px;font-weight:700">D = d × q + r</div>
       <p>No papel, use a <b>chave</b>: dividendo à esquerda, divisor dentro da chave, quociente embaixo do divisor.</p>
       ${chave(256, 3).html}
       <ol><li>Pegue algarismos do dividendo, da esquerda para a direita, até formar um número que dê para dividir: 2 não dá por 3, então pegue 25.</li>
