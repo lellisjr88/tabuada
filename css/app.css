@@ -216,3 +216,21 @@ mark:has(.fr){display:inline-block}
 .cxp button,.fp{display:inline-grid;place-items:center;min-width:46px;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--sup);color:var(--ink);font:700 20px Nunito,system-ui,sans-serif}
 .cxp button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .fp{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+
+/* Sistema de equações: chave à esquerda */
+.sis{display:inline-flex;flex-direction:column;gap:2px;padding:2px 0 2px 12px;border-left:3px solid currentColor;border-radius:10px 0 0 10px;vertical-align:middle;line-height:1.35}
+
+/* A balança da equação */
+.balanca{max-width:520px;margin:14px auto 6px}
+.braco{display:flex;align-items:flex-end;gap:8px;padding:0 6px;border-bottom:8px solid var(--main);border-radius:0 0 6px 6px;transition:transform .6s;transform-origin:50% 100%}
+.balanca.torta .braco{transform:rotate(-7deg)}
+.prato{flex:1 1 0;min-height:66px;display:grid;place-items:center;padding:8px;border-radius:12px 12px 0 0;background:var(--mark);font:700 clamp(20px,5vw,28px)/1.2 Nunito,system-ui,sans-serif;text-align:center}
+.braco .igual{align-self:center;font:800 26px Nunito,system-ui,sans-serif;color:var(--soft)}
+.pe{width:0;height:0;margin:0 auto;border-left:28px solid transparent;border-right:28px solid transparent;border-bottom:42px solid var(--soft)}
+.campo input#bal-k{width:96px}
+@media (prefers-reduced-motion:reduce){.braco{transition:none}}
+
+/* Bhaskara passo a passo */
+.bk{display:grid;gap:10px}
+.bk .lin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.bk .campo span{color:var(--ink)}
