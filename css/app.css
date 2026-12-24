@@ -234,3 +234,5 @@ mark:has(.fr){display:inline-block}
 .bk{display:grid;gap:10px}
 .bk .lin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .bk .campo span{color:var(--ink)}
+/* celular estreito: tabelas do Aprender cabem na tela */
+@media(max-width:350px){.texto table{font-size:14px}.texto th,.texto td{padding:6px 5px}}
