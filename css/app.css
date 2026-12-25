@@ -78,7 +78,7 @@ mark{background:var(--mark);color:inherit;border-radius:6px;padding:0 3px}
 .expr{font:700 20px Nunito,system-ui,sans-serif;display:block}
 .por{display:block;color:var(--soft);font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.acts button{height:52px;padding:0 22px;border-radius:14px;border:2px solid var(--acc);background:transparent;color:var(--acc);font-weight:800}
+.acts button{min-height:52px;padding:8px 22px;line-height:1.25;border-radius:14px;border:2px solid var(--acc);background:transparent;color:var(--acc);font-weight:800}
 .acts .go{background:var(--acc);color:var(--onacc);flex:1 1 200px;font-size:19px}
 .acts button[hidden]{display:none}
 
@@ -206,6 +206,7 @@ mark:has(.fr){display:inline-block}
 .visor .vir{color:var(--acc);font-weight:800;margin:0 .06em}
 .visor sup{font-size:.6em;line-height:0;color:var(--acc)}
 .mov button{flex:1 1 120px}
+@media(max-width:480px){.mov button[data-op]{flex-basis:100%}}
 .acts button:disabled{opacity:.4;cursor:default}
 
 /* Forme os pares */
@@ -236,3 +237,14 @@ mark:has(.fr){display:inline-block}
 .bk .campo span{color:var(--ink)}
 /* celular estreito: tabelas do Aprender cabem na tela */
 @media(max-width:350px){.texto table{font-size:14px}.texto th,.texto td{padding:6px 5px}}
+
+/* Aulas passo a passo do Módulo 5: conta comentada, caixas de balas e quadrado da soma */
+.aula h3{margin:20px 0 6px}
+.quad .meio{fill:light-dark(#fbf1df,#38290f)}
+.texto ol.pas{list-style:none;padding:0;margin:10px 0 14px;border-left:3px solid var(--line)}
+.pas li{padding:5px 0 5px 14px}
+.pas .expr{font-size:21px;line-height:1.35}
+.balas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;font-size:24px}
+.cxb{width:48px;height:48px;display:grid;place-content:center;border-radius:8px;background:var(--acc);color:var(--onacc);font-style:normal;font-weight:800;font-size:22px}
+.bala{width:18px;height:18px;border-radius:50%;background:var(--dif)}
+.quad{display:block;width:100%;max-width:260px;margin:12px 0;font-family:Nunito,system-ui,sans-serif}

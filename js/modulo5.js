@@ -93,13 +93,13 @@ const Mod5 = (() => {
       const [A, B, C] = [t[0] + t[3], t[1] + t[4], t[2] + t[5]];
       if (!A) return polinomios(nv);
       return pol(`(${p2(t[0], t[1], t[2])}) + (${p2(t[3], t[4], t[5])}) =`, ['a', 'b', 'c'], { a: A, b: B, c: C }, p2(A, B, C),
-        [`Termos semelhantes têm a mesma parte com letra. Junte cada grupo`, `Com x<sup>2</sup>: ${fmt(t[0])} ${mais(t[3])} = ${fmt(A)}`, `Com x: ${fmt(t[1])} ${mais(t[4])} = ${fmt(B)}`, `Números: ${fmt(t[2])} ${mais(t[5])} = ${fmt(C)}`, `Resultado: ${b(p2(A, B, C))}`], 'soma de polinômios do segundo grau',
+        [`Junte só os do mesmo tipo: x<sup>2</sup> com x<sup>2</sup>, x com x, número com número`, `Com x<sup>2</sup>: ${fmt(t[0])} ${mais(t[3])} = ${fmt(A)}`, `Com x: ${fmt(t[1])} ${mais(t[4])} = ${fmt(B)}`, `Números: ${fmt(t[2])} ${mais(t[5])} = ${fmt(C)}`, `Resultado: ${b(p2(A, B, C))}`], 'soma de polinômios do segundo grau',
         v => v.a === t[0] * t[3] ? 'Na soma, os coeficientes se somam, não se multiplicam' : '');
     }
     if (tipo === 'mono') {
       const k = sn() * rnd(2, 6), a = rnd(1, 7), c = sn() * rnd(1, 9);
       return pol(`${poli([[k, 'x']])}(${p1(a, c)}) =`, ['a', 'bx'], { a: k * a, b: k * c }, poli([[k * a, X2], [k * c, 'x']]),
-        [`Distributiva: o ${poli([[k, 'x']])} multiplica cada termo do parêntese`, `${poli([[k, 'x']])} × ${poli([[a, 'x']])} = ${poli([[k * a, X2]])}: multiplique os números e some os expoentes (x · x = x<sup>2</sup>)`, `${poli([[k, 'x']])} × ${neg(c)} = ${poli([[k * c, 'x']])}`, `Resultado: ${b(poli([[k * a, X2], [k * c, 'x']]))}`], 'monômio vezes binômio',
+        [`O ${poli([[k, 'x']])} de fora multiplica cada termo de dentro do parêntese`, `${poli([[k, 'x']])} × ${poli([[a, 'x']])} = ${poli([[k * a, X2]])}: multiplique os números e some os expoentes (x · x = x<sup>2</sup>)`, `${poli([[k, 'x']])} × ${neg(c)} = ${poli([[k * c, 'x']])}`, `Resultado: ${b(poli([[k * a, X2], [k * c, 'x']]))}`], 'monômio vezes binômio',
         v => v.a === k * a && v.b === c ? 'O termo de fora multiplica também o segundo termo' : v.a === -k * a || v.b === -k * c ? 'Confira a regra de sinais' : '');
     }
     // (px + q)(x + s)
@@ -116,14 +116,14 @@ const Mod5 = (() => {
     if (tipo === 'soma' || tipo === 'dif') {
       const t = rnd(1, nv === 1 ? 9 : 12), a = tipo === 'soma' ? t : -t;
       return pol(`(${p1(1, a)})<sup>2</sup> = ${X2} +`, ['b', 'c'], { b: 2 * a, c: t * t }, p2(1, 2 * a, t * t),
-        [`Quadrado da ${tipo === 'soma' ? 'soma' : 'diferença'}: o primeiro ao quadrado, ${tipo === 'soma' ? 'mais' : 'menos'} duas vezes o primeiro vezes o segundo, mais o segundo ao quadrado`, `Primeiro ao quadrado: x<sup>2</sup>`, `Duas vezes o primeiro vezes o segundo: 2 × x × ${neg(a)} = ${poli([[2 * a, 'x']])}`, `Segundo ao quadrado: ${neg(a)}<sup>2</sup> = ${t * t}`, `Resultado: ${b(p2(1, 2 * a, t * t))}`],
+        [`Ao quadrado quer dizer vezes ele mesmo: (${p1(1, a)}) × (${p1(1, a)}). O atalho tem três partes`, `O primeiro ao quadrado: x × x = x<sup>2</sup>`, `O dobro do primeiro vezes o segundo: 2 × x × ${neg(a)} = ${poli([[2 * a, 'x']])}`, `O segundo ao quadrado: ${neg(a)} × ${neg(a)} = ${t * t}`, `Resultado: ${b(p2(1, 2 * a, t * t))}`],
         `x ${a < 0 ? 'menos' : 'mais'} ${t}, ao quadrado`,
         v => v.b === 0 || isNaN(v.b) ? 'Faltou o termo do meio: 2 × x × ' + neg(a) : v.b === a ? 'O termo do meio é o dobro: 2 × x × ' + neg(a) : v.b === -2 * a ? 'Confira o sinal do termo do meio' : v.c === -t * t ? 'O último termo é um quadrado: sempre positivo' : v.c === 2 * t ? 'O último termo é ' + t + ' × ' + t + ', e não ' + t + ' × 2' : '');
     }
     if (tipo === 'sxd') {
       const t = rnd(2, 12);
       return pol(`(x + ${t})(x − ${t}) = ${X2} −`, ['c'], { c: t * t }, `${X2} − ${t * t}`,
-        [`Produto da soma pela diferença: o quadrado do primeiro menos o quadrado do segundo`, `Os termos do meio se cancelam: −${t}x + ${t}x = 0`, `x<sup>2</sup> − ${t}<sup>2</sup> = ${b(`${X2} − ${t * t}`)}`], `x mais ${t} vezes x menos ${t}`,
+        [`Multiplique todos por todos: x<sup>2</sup> − ${t}x + ${t}x − ${t * t}`, `Os termos do meio se cancelam: −${t}x + ${t}x = 0`, `Sobra o quadrado do primeiro menos o quadrado do segundo: ${b(`${X2} − ${t * t}`)}`], `x mais ${t} vezes x menos ${t}`,
         v => v.c === -t * t ? 'O sinal de menos já está escrito: digite só o número' : v.c === 2 * t ? 'É o quadrado do segundo termo, ' + t + ' × ' + t : '');
     }
     if (tipo === 'ksxd') {
@@ -148,9 +148,9 @@ const Mod5 = (() => {
   // resolve p·x + q = r·x + s e devolve os passos
   function passos1(p, q, r, s) {
     const P = p - r, S = s - q, x = S / P, out = [];
-    if (r) out.push(`Leve os termos com x para a esquerda: ${tira(r, 'x')}. Fica ${p1(P, q)} = ${fmt(s)}`);
-    if (q) out.push(`Leve o número para a direita: ${tira(q)}. Fica ${poli([[P, 'x']])} = ${fmt(S)}`);
-    if (P !== 1) out.push(`Divida os dois lados por ${neg(P)}: x = ${fmt(S)} ÷ ${neg(P)} = ${b(fmt(x))}`);
+    if (r) out.push(`Há x dos dois lados. Deixe só à esquerda: ${tira(r, 'x')}. Fica ${p1(P, q)} = ${fmt(s)}`);
+    if (q) out.push(`Para o ${mais(q)} sumir da esquerda, ${tira(q)}. Fica ${poli([[P, 'x']])} = ${fmt(S)}`);
+    if (P !== 1) out.push(`${poli([[P, 'x']])} quer dizer ${fmt(P)} vezes x. Para desfazer, divida os dois lados por ${neg(P)}: x = ${fmt(S)} ÷ ${neg(P)} = ${b(fmt(x))}`);
     else out.push(`x = ${b(fmt(x))}`);
     out.push(`Confira: troque o x por ${neg(x)} na equação. Os dois lados dão ${fmt(p * x + q)}`);
     return out;
@@ -167,10 +167,10 @@ const Mod5 = (() => {
     }
     if (tipo === 'par') {
       const a = rnd(2, 6), c = sorteia(() => sn() * rnd(1, 9), c => c !== a), k = nz(-9, 9), x = nz(-9, 9), s = a * (x + k) - c * x;
-      return num(`${fmt(a)}(${p1(1, k)}) = ${p1(c, s)}`, x, [`Distributiva: ${fmt(a)}(${p1(1, k)}) = ${p1(a, a * k)}. A equação fica ${p1(a, a * k)} = ${p1(c, s)}`, ...passos1(a, a * k, c, s)], 'equação com parênteses', { quase: v => v.r === -x ? 'Confira o sinal ao passar o termo para o outro lado' : '' });
+      return num(`${fmt(a)}(${p1(1, k)}) = ${p1(c, s)}`, x, [`Abra o parêntese: o ${fmt(a)} multiplica cada termo de dentro. ${fmt(a)}(${p1(1, k)}) = ${p1(a, a * k)}. A equação fica ${p1(a, a * k)} = ${p1(c, s)}`, ...passos1(a, a * k, c, s)], 'equação com parênteses', { quase: v => v.r === -x ? 'Confira o sinal ao passar o termo para o outro lado' : '' });
     }
     const k = rnd(2, 6), m = nz(-8, 9), x = k * m, q = sn() * rnd(1, 15), s = m + q;
-    return num(`${fr('x', k)} ${mais(q)} = ${fmt(s)}`, x, [`Leve o número para a direita: ${tira(q)}. Fica ${fr('x', k)} = ${fmt(m)}`, `x está dividido por ${k}: multiplique os dois lados por ${k}`, `x = ${neg(m)} × ${k} = ${b(fmt(x))}`], 'equação com fração', { quase: v => v.r === m ? 'Falta multiplicar por ' + k : igual(v.r, m / k) ? 'Era para multiplicar por ' + k + ', e não dividir' : '' });
+    return num(`${fr('x', k)} ${mais(q)} = ${fmt(s)}`, x, [`Para o ${mais(q)} sumir da esquerda, ${tira(q)}. Fica ${fr('x', k)} = ${fmt(m)}`, `O x está dividido por ${k}. Para desfazer, multiplique os dois lados por ${k}`, `x = ${neg(m)} × ${k} = ${b(fmt(x))}`], 'equação com fração', { quase: v => v.r === m ? 'Falta multiplicar por ' + k : igual(v.r, m / k) ? 'Era para multiplicar por ' + k + ', e não dividir' : '' });
   }
 
   // ================= INEQUAÇÃO DO 1º GRAU =================
@@ -183,11 +183,12 @@ const Mod5 = (() => {
     else [p, r, q] = sorteia(() => [sn() * rnd(1, 9), sn() * rnd(1, 9), sn() * rnd(1, 20)], ([p, r]) => p !== r);
     const P = p - r; s = P * k + q;
     const S = s - q, fim = P < 0 ? VIRA[sg] : sg, passos = [];
-    if (r) passos.push(`Leve os termos com x para a esquerda: ${tira(r, 'x')}. Fica ${p1(P, q)} ${SIM[sg]} ${fmt(s)}`);
+    if (r) passos.push(`Há x dos dois lados. Deixe só à esquerda: ${tira(r, 'x')}. Fica ${p1(P, q)} ${SIM[sg]} ${fmt(s)}`);
     if (q) passos.push(`${tira(q).replace(/^./, c => c.toUpperCase())}: ${poli([[P, 'x']])} ${SIM[sg]} ${fmt(S)}`);
     if (P < 0) passos.push(`Divida por ${neg(P)}. Número negativo: o sinal da desigualdade <b>vira</b>. ${SIM[sg]} passa a ser ${SIM[fim]}`);
     else if (P !== 1) passos.push(`Divida por ${P}. Número positivo: o sinal continua ${SIM[sg]}`);
     passos.push(P === 1 ? `Resultado: ${b(`x ${SIM[fim]} ${fmt(k)}`)}` : `x ${SIM[fim]} ${fmt(S)} ÷ ${neg(P)}, ou seja, ${b(`x ${SIM[fim]} ${fmt(k)}`)}`);
+    passos.push(`Em palavras: serve qualquer número ${['', 'menor que', 'maior que', 'menor ou igual a', 'maior ou igual a'][fim]} ${fmt(k)}`);
     return {
       enunciado: `${p1(p, q)} ${SIM[sg]} ${r ? p1(r, s) : fmt(s)}`, campos: [{ chave: 's', rotulo: 'x', falado: 'sinal', opcoes: [1, 2, 3, 4].map(v => ({ v, t: SIM[v] })) }, { chave: 'r', falado: 'número' }],
       resposta: { s: fim, r: k }, mostrar: `x ${SIM[fim]} ${fmt(k)}`, passos, falado: 'inequação do primeiro grau', teclado: 'text', nota: 'Escolha o sinal e digite o número.',
@@ -204,11 +205,11 @@ const Mod5 = (() => {
   function sistemas(nv) {
     if (nv === 1) {
       const x = rnd(2, 15), y = rnd(1, x - 1), s = x + y, d = x - y;
-      return parXY(x, y, sis(eq(1, 1, s), eq(1, -1, d)), [`Método da adição: some as duas equações. O +y e o −y se cancelam`, `x + x = 2x e ${s} + ${d} = ${s + d}. Então 2x = ${s + d}`, `x = ${s + d} ÷ 2 = ${b(x)}`, `Volte na 1ª: ${x} + y = ${s}, então y = ${s} − ${x} = ${b(y)}`], 'sistema com soma e diferença');
+      return parXY(x, y, sis(eq(1, 1, s), eq(1, -1, d)), [`Some uma equação com a outra. O +y e o −y se cancelam, e sobra só o x`, `x + x = 2x e ${s} + ${d} = ${s + d}. Então 2x = ${s + d}`, `x = ${s + d} ÷ 2 = ${b(x)}`, `Agora volte à 1ª equação e troque o x por ${x}: ${x} + y = ${s}, então y = ${s} − ${x} = ${b(y)}`], 'sistema com soma e diferença');
     }
     if (nv === 2) {
       const x = rnd(1, 12), y = rnd(1, 12), [a, c] = sorteia(() => [rnd(2, 6), rnd(1, 6)], ([a, c]) => a !== c), s = x + y, d = a * x + c * y;
-      return parXY(x, y, sis(eq(1, 1, s), eq(a, c, d)), [`Método da substituição. Da 1ª equação: y = ${s} − x`, `Troque o y na 2ª: ${fmt(a)}x + ${fmt(c)}(${s} − x) = ${d}`, `Distributiva: ${poli([[a, 'x'], [c * s, ''], [-c, 'x']])} = ${d}`, `${poli([[a - c, 'x']])} = ${d} − ${c * s} = ${d - c * s}`, `x = ${fmt(d - c * s)} ÷ ${neg(a - c)} = ${b(x)}`, `y = ${s} − ${x} = ${b(y)}`], 'sistema por substituição');
+      return parXY(x, y, sis(eq(1, 1, s), eq(a, c, d)), [`Da 1ª equação, o y é o que falta para ${s}: y = ${s} − x`, `Na 2ª, troque o y por ${s} − x: ${fmt(a)}x + ${c === 1 ? '' : fmt(c)}(${s} − x) = ${d}`, `Abra o parêntese: ${poli([[a, 'x'], [c * s, ''], [-c, 'x']])} = ${d}`, `Junte os x e tire ${c * s} dos dois lados: ${poli([[a - c, 'x']])} = ${fmt(d - c * s)}`, ...(a - c === 1 ? [] : [`Divida os dois lados por ${neg(a - c)}: x = ${fmt(d - c * s)} ÷ ${neg(a - c)} = ${b(x)}`]), `Agora o y: y = ${s} − ${x} = ${b(y)}`], 'sistema por substituição');
     }
     // geral, pelo método da adição
     const [a1, b1, a2, b2] = sorteia(() => [sn() * rnd(1, 5), sn() * rnd(1, 5), sn() * rnd(1, 5), sn() * rnd(1, 5)], ([a1, b1, a2, b2]) => a1 > 0 && a1 * b2 - a2 * b1 !== 0);
@@ -224,12 +225,12 @@ const Mod5 = (() => {
   // ================= EQUAÇÃO DO 2º GRAU =================
   const raiz = n => { const r = Math.round(Math.sqrt(n)); return r * r === n ? r : null; };
   function bhaskara(a, B, c) {
-    const D = B * B - 4 * a * c, q = raiz(D), out = [`Coeficientes: a = ${fmt(a)}, b = ${fmt(B)}, c = ${fmt(c)}`,
+    const D = B * B - 4 * a * c, q = raiz(D), out = [`Ache os números da equação, com o sinal: a = ${fmt(a)}, b = ${fmt(B)}, c = ${fmt(c)}`,
       `Δ = b<sup>2</sup> − 4ac = ${neg(B)}<sup>2</sup> − 4 × ${neg(a)} × ${neg(c)} = ${fmt(B * B)} ${mais(-4 * a * c)} = ${b(fmt(D))}`];
     if (D === 0) out.push(`Δ = 0: as duas raízes são iguais. x = ${fr('−b', '2a')} = ${fr(fmt(-B), fmt(2 * a))} = ${b(fmt(-B / (2 * a)))}`);
     else {
       const r1 = (-B + q) / (2 * a), r2 = (-B - q) / (2 * a);
-      out.push(`√Δ = √${fmt(D)} = ${q}`, `x = ${fr('−b ± √Δ', '2a')} = ${fr(`${fmt(-B)} ± ${q}`, fmt(2 * a))}`, `x' = ${fr(`${fmt(-B)} + ${q}`, fmt(2 * a))} = ${fmt(r1)} e x'' = ${fr(`${fmt(-B)} − ${q}`, fmt(2 * a))} = ${fmt(r2)}`, `Em ordem: ${b(fmt(Math.min(r1, r2)))} e ${b(fmt(Math.max(r1, r2)))}`);
+      out.push(`√Δ = √${fmt(D)} = ${q}`, `Ponha na fórmula: x = ${fr('−b ± √Δ', '2a')} = ${fr(`${fmt(-B)} ± ${q}`, fmt(2 * a))}`, `Faça duas vezes, com mais e com menos: x' = ${fr(`${fmt(-B)} + ${q}`, fmt(2 * a))} = ${fmt(r1)} e x'' = ${fr(`${fmt(-B)} − ${q}`, fmt(2 * a))} = ${fmt(r2)}`, `Em ordem: ${b(fmt(Math.min(r1, r2)))} e ${b(fmt(Math.max(r1, r2)))}`);
     }
     return out;
   }
@@ -238,7 +239,7 @@ const Mod5 = (() => {
     const tipo = pick({ 1: ['quad', 'evid', 'evid', 'quad'], 2: ['bk', 'bk', 'bk', 'quantas'], 3: ['bka', 'bka', 'quantas'] }[nv]);
     if (tipo === 'quad') {
       const a = pick([1, 1, 2, 3]), t = rnd(1, 12);
-      return raizes(`${poli([[a, X2], [-a * t * t, '']])} = 0`, -t, t, [...(a > 1 ? [`Divida tudo por ${a}: x<sup>2</sup> − ${t * t} = 0`] : []), `Isole o x<sup>2</sup>: x<sup>2</sup> = ${t * t}`, `Que número ao quadrado dá ${t * t}? Tanto ${t} quanto −${t}: x = ±${t}`, `Raízes: ${b('−' + t)} e ${b(t)}`], 'equação do segundo grau incompleta',
+      return raizes(`${poli([[a, X2], [-a * t * t, '']])} = 0`, -t, t, [...(a > 1 ? [`Divida tudo por ${a}: x<sup>2</sup> − ${t * t} = 0`] : []), `Some ${t * t} aos dois lados, para o x<sup>2</sup> ficar sozinho: x<sup>2</sup> = ${t * t}`, `Que número ao quadrado dá ${t * t}? Tanto ${t} quanto −${t}: x = ±${t}`, `Raízes: ${b('−' + t)} e ${b(t)}`], 'equação do segundo grau incompleta',
         v => v.m === t && v.M === t ? 'Há duas raízes: o negativo também serve' : '');
     }
     if (tipo === 'evid') {
@@ -288,6 +289,15 @@ const Mod5 = (() => {
       E0 = { x: a, n: q }; D0 = { x: c, n: (a - c) * x + q }; E = { ...E0 }; D = { ...D0 }; ini = `${lado(E)} = ${lado(D)}`; fim = false; cls = '';
       msg = 'Faça a mesma operação dos dois lados até sobrar só x de um lado. A balança continua equilibrada.'; desenha();
     };
+    // próximo passo sugerido, a partir de como a balança está agora
+    const dica = () => {
+      if (!E.x && !D.x) return 'O x sumiu. Toque em Recomeçar.';
+      const op = k => k < 0 ? ' (com o sinal de menos: tirar um negativo é o mesmo que somar)' : '';
+      const [A, B] = E.x === D.x ? [E, D] : Math.abs(E.x) > Math.abs(D.x) ? [E, D] : [D, E];
+      if (B.x) return `Há x dos dois lados. Escreva <b>${fmt(B.x)}</b>${op(B.x)} e toque em "Tirar esse tanto de x dos dois lados".`;
+      if (A.n) return `Junto do x há ${mais(A.n)}. Para ele sumir, escreva <b>${fmt(A.n)}</b>${op(A.n)} e toque em "Tirar esse número dos dois lados".`;
+      return `${poli([[A.x, 'x']])} quer dizer ${fmt(A.x)} vezes x. Escreva <b>${fmt(A.x)}</b> e toque em "Dividir os dois lados por ele".`;
+    };
     const isolado = () => (E.x === 1 && !E.n && !D.x) || (D.x === 1 && !D.n && !E.x);
     function faz(op) {
       const k = ler(el.querySelector('#bal-k').value);
@@ -305,13 +315,14 @@ const Mod5 = (() => {
       desenha();
     }
     function desenha() {
-      el.innerHTML = `<h2>A balança da equação</h2><p>Resolva ${ini}. Escreva um número e escolha o que fazer com ele.</p>
+      el.innerHTML = `<h2>A balança da equação</h2><p>Resolva ${ini}. O objetivo é deixar o x sozinho. Escreva um número e escolha o que fazer com ele. Se travar, peça uma dica.</p>
         <div class="balanca${torta ? ' torta' : ''}" aria-label="Balança: ${lado(E).replace(/<[^>]+>/g, '')} de um lado e ${lado(D).replace(/<[^>]+>/g, '')} do outro"><div class="braco"><div class="prato">${lado(E)}</div><div class="igual">=</div><div class="prato">${lado(D)}</div></div><div class="pe"></div></div>
         <div class="perg3"><label class="campo"><span>Número</span><input id="bal-k" inputmode="text" maxlength="6"${fim ? ' disabled' : ''}></label></div>
         <div class="acts mov"><button type="button" data-op="num"${fim ? ' disabled' : ''}>Tirar esse número dos dois lados</button><button type="button" data-op="x"${fim ? ' disabled' : ''}>Tirar esse tanto de x dos dois lados</button><button type="button" data-op="div"${fim ? ' disabled' : ''}>Dividir os dois lados por ele</button></div>
         <p class="msg3 ${cls}" role="status">${msg}</p>
-        <div class="acts"><button type="button" data-op="um"${fim ? ' disabled' : ''}>E se mexer só de um lado?</button><button type="button" class="rec">Recomeçar</button><button type="button" class="outro">Outra equação</button></div>`;
+        <div class="acts"><button type="button" class="dica5"${fim ? ' disabled' : ''}>Me dê uma dica</button><button type="button" data-op="um"${fim ? ' disabled' : ''}>E se mexer só de um lado?</button><button type="button" class="rec">Recomeçar</button><button type="button" class="outro">Outra equação</button></div>`;
       el.querySelectorAll('[data-op]').forEach(x => x.onclick = () => faz(x.dataset.op));
+      el.querySelector('.dica5').onclick = () => { cls = ''; msg = dica(); desenha(); el.querySelector('#bal-k').focus({ preventScroll: true }); };
       el.querySelector('.outro').onclick = novo;
       el.querySelector('.rec').onclick = () => { E = { ...E0 }; D = { ...D0 }; fim = false; cls = ''; msg = 'De volta ao começo.'; desenha(); };
     }
@@ -320,12 +331,12 @@ const Mod5 = (() => {
 
   // ================= RECURSO: BHASKARA PASSO A PASSO =================
   function montaBk(el) {
-    let a, B, c, D, q, etapa, msg, cls, vals;
+    let a, B, c, D, q, etapa, msg, cls, vals, primeira = true;
     const novo = () => {
-      a = pick([1, 1, 1, 2, -1]);
+      a = primeira ? 1 : pick([1, 1, 1, 2, -1]); primeira = false;
       const [r1, r2] = sorteia(() => [nz(-8, 8), nz(-8, 8)], ([r1, r2]) => Math.abs(a * r1 * r2) <= 50 && Math.abs(a * (r1 + r2)) <= 20);
       B = -a * (r1 + r2); c = a * r1 * r2; D = B * B - 4 * a * c; q = Math.round(Math.sqrt(D)); etapa = 0; vals = {}; cls = '';
-      msg = 'Comece pelos coeficientes. Eles vêm com o sinal que está na frente.'; desenha();
+      msg = `a é o número junto do ${X2}, b é o número junto do x e c é o número sozinho. Copie o sinal também. Sem número escrito, é 1 (ou −1, se houver só o menos).`; desenha();
     };
     const ETAPAS = () => [
       { k: [['a', 'a ='], ['b', 'b ='], ['c', 'c =']], v: { a, b: B, c }, dica: `Os coeficientes vêm com o sinal: em x<sup>2</sup> − 5x + 6, b = −5. Sem número na frente do x<sup>2</sup>, a = 1${a === -1 ? ', e com só o sinal de menos, a = −1' : ''}.` },
@@ -339,7 +350,7 @@ const Mod5 = (() => {
       for (const [k] of E.k) { const inp = el.querySelector('#bk-' + k); vals[k] = inp.value; const v = ler(inp.value); if (isNaN(v) || !igual(v, E.v[k])) { ok = false; inp.classList.add('ruim'); } else inp.classList.remove('ruim'); }
       if (!ok) { msg = 'Ainda não. ' + E.dica; cls = 'mau'; return desenha(true); }
       etapa++; cls = 'bom';
-      msg = etapa === 1 ? 'Coeficientes certos. Agora o discriminante, Δ.' : etapa === 2 ? (D === 0 ? 'Δ = 0: as duas raízes vão ser iguais. Agora a raiz de Δ.' : 'Δ positivo: vêm duas raízes diferentes. Agora a raiz de Δ.') : etapa === 3 ? 'Agora a primeira raiz, com o sinal de mais.' : etapa === 4 ? 'Falta a segunda, com o sinal de menos.'
+      msg = etapa === 1 ? 'Certo! Agora o delta: b vezes b, menos 4 vezes a vezes c.' : etapa === 2 ? (D === 0 ? 'Δ = 0: as duas raízes vão ser iguais. Agora a raiz de Δ.' : 'Δ positivo: vêm duas raízes diferentes. Agora a raiz de Δ.') : etapa === 3 ? 'Agora a primeira raiz, com o sinal de mais.' : etapa === 4 ? 'Falta a segunda, com o sinal de menos.'
         : `Pronto! As raízes são <b>${fmt((-B + q) / (2 * a))}</b> e <b>${fmt((-B - q) / (2 * a))}</b>. Troque cada uma no lugar do x: a conta dá zero.`;
       desenha();
     }
@@ -359,92 +370,194 @@ const Mod5 = (() => {
     novo();
   }
 
+  // ================= AJUDANTES DAS AULAS =================
+  // conta comentada: cada linha mostra a expressão e, embaixo, o motivo em palavras simples
+  const conta = l => `<ol class="pas">${l.map(([e, p]) => `<li><span class="expr">${e}</span><span class="por">${p}</span></li>`).join('')}</ol>`;
+  // desenho: n caixas fechadas (cada uma com x balas) e k balas soltas
+  const caixas = (n, k, fala) => `<div class="balas" role="img" aria-label="${fala}">${'<i class="cxb">x</i>'.repeat(n)}${k ? `<b>+</b>${'<i class="bala"></i>'.repeat(k)}` : ''}</div>`;
+  const resumo = t => `<div class="regra"><b>Em resumo:</b> ${t}</div>`;
+
+  // ================= RECURSO: TROQUE O X =================
+  function trocaX(el) {
+    let x = 4;
+    const desenha = () => {
+      el.innerHTML = `<h2>Mude o x e veja</h2><p>Cada caixa tem x balas. Há 3 caixas e mais 2 balas soltas: <b>3x + 2</b>. Toque para mudar quantas balas vão em cada caixa.</p>
+        <div class="acts mov"><button type="button" data-d="-1"${x <= 0 ? ' disabled' : ''}>− 1 bala por caixa</button><button type="button" data-d="1"${x >= 10 ? ' disabled' : ''}>+ 1 bala por caixa</button></div>
+        <div class="balas" aria-hidden="true">${`<i class="cxb">${x}</i>`.repeat(3)}<b>+</b><i class="bala"></i><i class="bala"></i></div>
+        <div class="msg3" role="status">Com x = <b>${x}</b>: 3 × ${x} + 2 = ${3 * x} + 2 = <b>${3 * x + 2} balas</b></div>`;
+      el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = b.dataset.d; x += +d; desenha(); const n = el.querySelector(`[data-d="${d}"]:not([disabled])`) || el.querySelector('[data-d]:not([disabled])'); n.focus({ preventScroll: true }); });
+    };
+    desenha();
+  }
+
   // ================= TEXTOS DO MODO APRENDER =================
   const TOPICOS = [
     {
-      id: 'valor', nome: 'Valor numérico', gerar: valor, n: 8,
-      texto: `<p>Na álgebra, a <b>letra</b> guarda o lugar de um número. Calcular o valor numérico é trocar a letra pelo número e fazer a conta.</p>
-      <p>Se x = 4, então 3x + 2 = 3 × 4 + 2 = 12 + 2 = <b>14</b>. Repare que 3x quer dizer 3 vezes x.</p>
-      <h3>O cuidado com o negativo</h3>
-      <p>Ao trocar a letra por um número negativo, ponha <b>parênteses</b>. Se x = −3:</p>
-      <ul><li>x<sup>2</sup> = (−3)<sup>2</sup> = (−3) × (−3) = <b>9</b></li><li>−x<sup>2</sup> = −(−3)<sup>2</sup> = −9, porque o menos de fora fica de fora</li></ul>
-      <p>Depois de trocar, a ordem das operações é a de sempre: potência, multiplicação e divisão, soma e subtração.</p>
-      <div class="regra">Sem parênteses, −3<sup>2</sup> vira −9 e a conta sai errada. Com x negativo, escreva sempre (−3).</div>`
+      id: 'valor', nome: 'Valor numérico', gerar: valor, n: 8, extra: trocaX,
+      texto: `<h3>Comece aqui: o que é esse x?</h3>
+      <p>Imagine uma caixa fechada com balas. Você não sabe quantas há dentro. Em vez de escrever "a quantidade de balas da caixa", escrevemos só <b>x</b>.</p>
+      <p>O x é isto: <b>um número que ainda não sabemos</b>. Podia ser outra letra, como y ou n.</p>
+      <h3>Como se lê 3x + 2</h3>
+      ${caixas(3, 2, '3 caixas com x balas cada e mais 2 balas soltas')}
+      <ul><li><b>3x</b> são 3 caixas iguais. Quer dizer <b>3 vezes x</b>; o sinal de vezes fica escondido.</li><li><b>+ 2</b> são 2 balas soltas, fora das caixas.</li></ul>
+      <h3>Quanto vale?</h3>
+      <p>Alguém abriu as caixas e contou: há 4 balas em cada uma. Então x = 4. Agora é só pôr o 4 no lugar do x:</p>
+      ${conta([['3x + 2', 'a expressão que temos'], ['3 × 4 + 2', 'troquei o x por 4'], ['12 + 2', 'primeiro a multiplicação'], [b('14'), 'depois a soma: são 14 balas']])}
+      <p>Fazer essa troca é achar o <b>valor numérico</b>.</p>
+      <h3>E se o x for negativo?</h3>
+      <p>O x pode ser qualquer número, até um negativo. Nesse caso, ponha <b>parênteses</b> para não se perder no sinal. Quanto vale ${X2} quando x = −3?</p>
+      ${conta([[X2, 'x ao quadrado é x vezes x'], ['(−3) × (−3)', 'troquei cada x por −3'], [b('9'), 'menos com menos dá mais']])}
+      ${resumo('tire o x, ponha o número no lugar e faça a conta. Primeiro as potências, depois as multiplicações, por último somas e subtrações.')}`
     },
     {
       id: 'polinomios', nome: 'Polinômios', gerar: polinomios, n: 8, dica: DICAP,
-      texto: `<p>Um <b>polinômio</b> é uma soma de termos como 4x<sup>2</sup>, −3x e 7. O número na frente da letra é o <b>coeficiente</b>.</p>
-      <p><b>Termos semelhantes</b> têm a mesma parte com letra: 5x e −2x são semelhantes; 5x e 5x<sup>2</sup> não são. Só os semelhantes se juntam.</p>
-      <p>(5x + 3) + (2x − 7) = 5x + 2x + 3 − 7 = <b>7x − 4</b></p>
-      <h3>Subtração</h3>
-      <p>O sinal de menos antes do parêntese troca o sinal de <b>todos</b> os termos de dentro: (5x + 3) − (2x − 7) = 5x + 3 − 2x + 7 = <b>3x + 10</b>.</p>
-      <h3>Multiplicação</h3>
-      <p>É a distributiva: cada termo de um parêntese multiplica cada termo do outro. Letras iguais somam os expoentes: x × x = x<sup>2</sup>.</p>
-      <p>(x + 3)(x − 2) = x<sup>2</sup> − 2x + 3x − 6 = <b>x<sup>2</sup> + x − 6</b></p>
-      <div class="regra">Somar: junte os coeficientes e a letra fica igual (3x + 4x = 7x). Multiplicar: os expoentes se somam (3x × 4x = 12x<sup>2</sup>).</div>`
+      texto: `<p>O nome assusta, mas a ideia é simples: <b>polinômio</b> é uma soma de pedaços, como 5x + 3. Cada pedaço se chama <b>termo</b>.</p>
+      <h3>Só se junta o que é do mesmo tipo</h3>
+      <p>Pense de novo nas caixas com x balas. 2 caixas mais 3 caixas são 5 caixas:</p>
+      <p class="eq3">2x + 3x = 5x</p>
+      <p>Mas 2 caixas e 3 balas soltas não viram 5 de nada, porque são coisas diferentes. <b>2x + 3 fica como está.</b></p>
+      <p>O mesmo vale para x e ${X2}: são tipos diferentes e não se juntam.</p>
+      <h3>Somar</h3>
+      <p>Junte x com x e número com número:</p>
+      ${conta([['(5x + 3) + (2x + 4)', 'a conta'], ['5x + 2x + 3 + 4', 'pus os iguais lado a lado'], [b('7x + 7'), '5x + 2x = 7x e 3 + 4 = 7']])}
+      <h3>Subtrair: cuidado com o parêntese</h3>
+      <p>O sinal de menos antes do parêntese vale para <b>tudo</b> o que está dentro. Por isso, ao tirar o parêntese, cada sinal de dentro se inverte:</p>
+      ${conta([['(5x + 3) − (2x + 1)', 'a conta'], ['5x + 3 − 2x − 1', 'o 2x e o 1 passaram a ser subtraídos'], [b('3x + 2'), '5x − 2x = 3x e 3 − 1 = 2']])}
+      <p>Se dentro já houver um menos, ele vira mais: −(2x − 7) = −2x + 7.</p>
+      <h3>Multiplicar</h3>
+      <p>Primeiro, com um número só. 2 pacotes, cada um com 1 caixa e 3 balas, dão 2 caixas e 6 balas:</p>
+      <p class="eq3">2(x + 3) = 2x + 6</p>
+      <p>O número de fora multiplica <b>cada</b> termo de dentro. Isso se chama <b>distributiva</b>. Com dois parênteses é igual: cada termo do primeiro multiplica cada termo do segundo.</p>
+      ${conta([['(x + 3)(x + 2)', 'a conta'], [`${X2} + 2x`, 'o x multiplicou o x e o 2'], ['3x + 6', 'o 3 multiplicou o x e o 2'], [b(`${X2} + 5x + 6`), 'juntei tudo: 2x + 3x = 5x']])}
+      ${resumo('na soma, junte só os do mesmo tipo. Na multiplicação, todos multiplicam todos, e x vezes x dá x<sup>2</sup>.')}`
     },
     {
       id: 'notaveis', nome: 'Produtos notáveis', gerar: notaveis, n: 8, dica: DICAP,
-      texto: `<p>Alguns produtos aparecem tanto que vale decorar o resultado. Eles economizam a distributiva inteira.</p>
-      <table><thead><tr><th>Produto</th><th>Resultado</th></tr></thead><tbody>
+      texto: `<p><b>Produto</b> é o resultado de uma multiplicação. <b>Notável</b> quer dizer que merece atenção. São multiplicações que aparecem tanto que vale conhecer o atalho.</p>
+      <h3>Primeiro, um teste com números</h3>
+      <p>Será que (2 + 3)<sup>2</sup> é igual a 2<sup>2</sup> + 3<sup>2</sup>?</p>
+      <ul><li>(2 + 3)<sup>2</sup> = 5<sup>2</sup> = 5 × 5 = <b>25</b></li><li>2<sup>2</sup> + 3<sup>2</sup> = 4 + 9 = <b>13</b></li></ul>
+      <p>Deu diferente! Faltaram 12. O desenho mostra de onde eles vêm.</p>
+      <h3>O quadrado da soma, no desenho</h3>
+      <p>(x + 3)<sup>2</sup> é a área de um quadrado de lado x + 3. Corte esse quadrado em 4 partes:</p>
+      <svg class="quad" viewBox="0 0 236 226" role="img" aria-label="Quadrado de lado x mais 3 dividido em quatro partes: x ao quadrado, 3x, 3x e 9"><g stroke="currentColor" stroke-width="2"><rect x="34" y="28" width="120" height="120" fill="var(--mark)"/><rect x="154" y="28" width="70" height="120" class="meio"/><rect x="34" y="148" width="120" height="70" class="meio"/><rect x="154" y="148" width="70" height="70" fill="var(--okbg)"/></g><g fill="currentColor" font-size="20" font-weight="800" text-anchor="middle"><text x="94" y="20">x</text><text x="189" y="20">3</text><text x="18" y="94">x</text><text x="18" y="190">3</text><text x="94" y="95">x²</text><text x="189" y="95">3x</text><text x="94" y="190">3x</text><text x="189" y="190">9</text></g></svg>
+      <p>Some as partes: ${X2} + 3x + 3x + 9 = <b>${X2} + 6x + 9</b>. Os dois retângulos de 3x são a parte que mais se esquece. Volte ao teste: com x = 2, o 6x vale 12. Era isso que faltava.</p>
+      <h3>O atalho</h3>
+      <p>Para fazer (x + 5)<sup>2</sup> sem desenhar:</p>
+      ${conta([[X2, 'o primeiro ao quadrado: x vezes x'], ['10x', 'o dobro de um vezes o outro: 2 × x × 5'], ['25', 'o segundo ao quadrado: 5 × 5'], [b(`${X2} + 10x + 25`), 'some os três']])}
+      <p>Com menos é quase igual; só o termo do meio fica negativo: (x − 5)<sup>2</sup> = ${X2} <b>− 10x</b> + 25.</p>
+      <h3>Soma vezes diferença</h3>
+      <p>Em (x + 5)(x − 5), os números são iguais e só o sinal muda. Multiplique todos por todos:</p>
+      ${conta([[`${X2} − 5x + 5x − 25`, 'todos por todos'], [b(`${X2} − 25`), '−5x e +5x se cancelam']])}
+      <h3>Os três, lado a lado</h3>
+      <table><thead><tr><th>Conta</th><th>Resultado</th></tr></thead><tbody>
       <tr><td>(a + b)<sup>2</sup></td><td>a<sup>2</sup> + 2ab + b<sup>2</sup></td></tr>
       <tr><td>(a − b)<sup>2</sup></td><td>a<sup>2</sup> − 2ab + b<sup>2</sup></td></tr>
       <tr><td>(a + b)(a − b)</td><td>a<sup>2</sup> − b<sup>2</sup></td></tr></tbody></table>
-      <p>Em palavras: <b>o quadrado do primeiro, mais (ou menos) duas vezes o primeiro vezes o segundo, mais o quadrado do segundo.</b></p>
-      <p>(x + 5)<sup>2</sup> = x<sup>2</sup> + 2 × x × 5 + 25 = <b>x<sup>2</sup> + 10x + 25</b></p>
-      <p>Também ajuda na conta de cabeça: 41<sup>2</sup> = (40 + 1)<sup>2</sup> = 1.600 + 80 + 1 = 1.681.</p>
-      <div class="regra">(x + 5)<sup>2</sup> <b>não</b> é x<sup>2</sup> + 25. O termo do meio, 2ab, é o erro mais comum.</div>`
+      <p>Aqui, a é o primeiro termo e b é o segundo. Esqueceu o atalho? Faça a multiplicação completa: o resultado é o mesmo.</p>
+      ${resumo('quadrado do primeiro, dobro de um vezes o outro, quadrado do segundo. Não esqueça o do meio.')}`
     },
     {
       id: 'equacao1', nome: 'Equação do 1º grau', gerar: equacao1, n: 8, extra: balanca, dica: 'Respostas inteiras. Use o sinal de menos se precisar.',
-      texto: `<p>Uma equação é uma <b>balança em equilíbrio</b>: o lado esquerdo vale o mesmo que o direito. Resolver é descobrir o valor de x que deixa os dois lados iguais.</p>
-      <p>A regra de ouro: o que você fizer de um lado, faça do outro. Assim a balança não pende.</p>
-      <ol><li><b>3x + 5 = 20.</b> Tire 5 dos dois lados: 3x = 15.</li><li>Divida os dois lados por 3: <b>x = 5</b>.</li><li>Confira: 3 × 5 + 5 = 20. ✓</li></ol>
-      <p>O atalho "passa para o outro lado trocando o sinal" é essa mesma ideia: quem está somando passa subtraindo, e quem está multiplicando passa dividindo.</p>
-      <h3>x dos dois lados</h3>
-      <p>Junte os termos com x de um lado e os números do outro: 5x − 4 = 2x + 8 → 5x − 2x = 8 + 4 → 3x = 12 → <b>x = 4</b>.</p>
-      <div class="regra">Com parênteses, faça a distributiva primeiro: 2(x + 3) = 2x + 6.</div>`
+      texto: `<p>Uma <b>equação</b> é uma pergunta: <b>que número o x precisa ser para os dois lados ficarem iguais?</b></p>
+      <h3>Uma situação</h3>
+      <p>3 caixas iguais e mais 5 balas soltas somam 20 balas. Quantas balas há em cada caixa?</p>
+      ${caixas(3, 5, '3 caixas com x balas cada e mais 5 balas soltas')}
+      <p class="eq3">3x + 5 = 20</p>
+      <p>Como você faria de cabeça? Tiraria as 5 soltas (sobram 15) e dividiria por 3 caixas. É exatamente isso que se faz no papel:</p>
+      ${conta([['3x + 5 = 20', 'a equação'], ['3x = 15', 'tirei 5 dos dois lados: 20 − 5 = 15'], [b('x = 5'), 'dividi os dois lados por 3: 15 ÷ 3 = 5'], ['3 × 5 + 5 = 20 ✓', 'conferi, pondo o 5 no lugar do x']])}
+      <h3>Por que fazer dos dois lados?</h3>
+      <p>O sinal de igual é como uma balança equilibrada. Se você tira peso só de um prato, ela pende. Tirando o mesmo dos dois, ela continua equilibrada.</p>
+      <h3>Como saber o que fazer</h3>
+      <p>O objetivo é deixar o <b>x sozinho</b>. Para isso, desfaça o que está junto dele com a operação contrária:</p>
+      <table><thead><tr><th>Junto do x há…</th><th>Para desfazer</th></tr></thead><tbody><tr><td>+ 5</td><td>tire 5</td></tr><tr><td>− 5</td><td>some 5</td></tr><tr><td>3 vezes o x</td><td>divida por 3</td></tr><tr><td>x dividido por 3</td><td>multiplique por 3</td></tr></tbody></table>
+      <p>Muita gente diz "passa para o outro lado e troca o sinal". É um jeito rápido de falar disso.</p>
+      <h3>E se houver x dos dois lados?</h3>
+      <p>Junte os x em um lado só, tirando a mesma quantidade de x dos dois:</p>
+      ${conta([['5x + 1 = 2x + 13', 'há x dos dois lados'], ['3x + 1 = 13', 'tirei 2x dos dois lados'], ['3x = 12', 'tirei 1 dos dois lados'], [b('x = 4'), 'dividi os dois lados por 3']])}
+      <h3>E se houver parênteses?</h3>
+      <p>Abra o parêntese antes: em 2(x + 3), o 2 multiplica os dois termos e dá 2x + 6. Depois resolva como as outras.</p>
+      ${resumo('faça a mesma coisa dos dois lados até o x ficar sozinho. No fim, troque o x pelo número e confira.')}`
     },
     {
       id: 'inequacao', nome: 'Inequação do 1º grau', gerar: inequacao, n: 6,
-      texto: `<p>Na inequação, no lugar do = aparece <b>&lt;</b>, <b>&gt;</b>, <b>≤</b> ou <b>≥</b>. A resposta não é um número só, e sim todos os números de um lado: x &gt; 3 quer dizer "qualquer número maior que 3".</p>
-      <p>Ela se resolve como a equação, com <b>uma diferença</b>:</p>
-      <div class="regra">Ao multiplicar ou dividir os dois lados por um <b>número negativo</b>, o sinal <b>vira</b>: &lt; vira &gt;, e ≤ vira ≥.</div>
-      <p>Por quê? 2 &lt; 5 é verdade. Multiplicando por −1: −2 e −5. Agora −2 é maior que −5, então o sinal tem que virar: −2 &gt; −5.</p>
-      <ol><li><b>−3x + 4 ≥ 13.</b> Tire 4 dos dois lados: −3x ≥ 9.</li><li>Divida por −3, que é negativo. O sinal vira: <b>x ≤ −3</b>.</li></ol>
-      <p>Somar ou subtrair, mesmo números negativos, não vira o sinal. Só multiplicar ou dividir por negativo.</p>`
+      texto: `<p>Na equação, os dois lados são iguais. Na <b>inequação</b>, um lado é <b>maior ou menor</b> que o outro.</p>
+      <h3>Os quatro sinais</h3>
+      <table><thead><tr><th>Sinal</th><th>Lê-se</th></tr></thead><tbody><tr><td>&lt;</td><td>menor que</td></tr><tr><td>&gt;</td><td>maior que</td></tr><tr><td>≤</td><td>menor ou igual a</td></tr><tr><td>≥</td><td>maior ou igual a</td></tr></tbody></table>
+      <p>Para não confundir: a abertura fica sempre do lado do número <b>maior</b>. Em 3 &lt; 8, ela está virada para o 8.</p>
+      <h3>Uma situação</h3>
+      <p>Você tem R$ 20. A passagem custa R$ 5 e cada lanche, R$ 3. Quantos lanches (x) dá para comprar?</p>
+      ${conta([['3x + 5 ≤ 20', 'lanches mais passagem: no máximo 20'], ['3x ≤ 15', 'tirei 5 dos dois lados'], [b('x ≤ 5'), 'dividi os dois lados por 3']])}
+      <p>A resposta não é um número só. <b>x ≤ 5</b> quer dizer: 5 lanches ou menos.</p>
+      <h3>A única diferença para a equação</h3>
+      <p>Quando você multiplica ou divide os dois lados por um <b>número negativo</b>, o sinal vira para o outro lado. Para entender, pense em temperaturas:</p>
+      <ul><li>2 graus é menos que 5 graus: <b>2 &lt; 5</b>.</li><li>Agora ponha o menos nos dois: −2 e −5.</li><li>−2 graus é mais quente que −5 graus: <b>−2 &gt; −5</b>. O sinal virou.</li></ul>
+      <p>Veja numa conta:</p>
+      ${conta([['−3x + 4 ≥ 13', 'a inequação'], ['−3x ≥ 9', 'tirei 4 dos dois lados: o sinal não muda'], [b('x ≤ −3'), 'dividi por −3, que é negativo: o ≥ virou ≤']])}
+      <p>Somar, subtrair ou dividir por número positivo não vira o sinal.</p>
+      ${resumo('resolva como uma equação. Só vire o sinal quando multiplicar ou dividir por número negativo.')}`
     },
     {
       id: 'sistemas', nome: 'Sistemas de equações', gerar: sistemas, n: 5,
-      texto: `<p>Um sistema junta duas equações com duas letras. A resposta é o par de valores que serve para as <b>duas ao mesmo tempo</b>.</p>
+      texto: `<p>Às vezes há <b>dois</b> números que não sabemos: x e y. Para achar os dois, precisamos de <b>duas</b> informações. Essas duas equações juntas formam um <b>sistema</b>.</p>
+      <h3>Uma situação</h3>
+      <p>Um caderno (x) e uma caneta (y) custam juntos R$ 10. O caderno custa R$ 4 a mais que a caneta. Quanto custa cada um?</p>
       <p class="eq3">${sis('x + y = 10', 'x − y = 4')}</p>
-      <h3>Método da adição</h3>
-      <p>Some as equações para uma letra sumir. Aqui, +y e −y se cancelam: 2x = 14, então <b>x = 7</b>. Volte numa delas: 7 + y = 10, então <b>y = 3</b>.</p>
-      <p>Se nenhuma letra some de cara, multiplique uma equação (ou as duas) para os coeficientes de uma letra ficarem opostos, como 3y e −3y.</p>
-      <h3>Método da substituição</h3>
-      <p>Isole uma letra numa equação e troque na outra. Da 1ª: y = 10 − x. Na 2ª: x − (10 − x) = 4 → 2x − 10 = 4 → x = 7.</p>
-      <div class="regra">Confira sempre nas <b>duas</b> equações: 7 + 3 = 10 ✓ e 7 − 3 = 4 ✓.</div>`
+      <p>A primeira linha diz que juntos dão 10. A segunda diz que a diferença entre eles é 4. Há dois jeitos de resolver, e os dois dão a mesma resposta.</p>
+      <h3>Jeito 1: adição</h3>
+      <p>Some uma equação com a outra para uma das letras sumir:</p>
+      ${conta([['x + y + x − y = 10 + 4', 'somei os lados esquerdos e os lados direitos'], ['2x = 14', 'o +y e o −y se cancelaram'], ['x = 7', 'dividi por 2: o caderno custa R$ 7'], ['7 + y = 10', 'voltei à 1ª equação com x = 7'], [b('y = 3'), 'a caneta custa R$ 3']])}
+      <p>Se nenhuma letra sumir na soma, multiplique uma equação inteira antes. Exemplo: numa há 3y e na outra há −y. Multiplicando a segunda por 3, o −y vira −3y, e aí ele cancela o 3y.</p>
+      <h3>Jeito 2: substituição</h3>
+      <p>Descubra uma letra em função da outra e troque:</p>
+      ${conta([['y = 10 − x', 'da 1ª: a caneta é o que falta para 10'], ['x − (10 − x) = 4', 'na 2ª, troquei o y por 10 − x'], ['x − 10 + x = 4', 'tirei o parêntese: o menos inverteu os sinais'], ['2x = 14', 'juntei os x e somei 10 dos dois lados'], [b('x = 7'), 'e y = 10 − 7 = 3']])}
+      <h3>Confira nas duas</h3>
+      <p>7 + 3 = 10 ✓ e 7 − 3 = 4 ✓. A resposta só vale se servir para as duas equações.</p>
+      ${resumo('faça uma das letras sumir, ache a outra e depois volte para achar a que faltou.')}`
     },
     {
       id: 'segundo', nome: 'Equação do 2º grau', gerar: segundo, n: 5, extra: montaBk, dica: NOTARZ,
-      texto: `<p>É a equação com x<sup>2</sup>: <b>ax<sup>2</sup> + bx + c = 0</b>, com a diferente de zero. Ela pode ter duas raízes, uma ou nenhuma real.</p>
-      <h3>Incompletas: sem fórmula</h3>
-      <ul><li><b>Sem o b:</b> x<sup>2</sup> − 49 = 0 → x<sup>2</sup> = 49 → x = 7 ou x = −7.</li><li><b>Sem o c:</b> x<sup>2</sup> − 6x = 0 → x(x − 6) = 0 → x = 0 ou x = 6.</li></ul>
-      <h3>Completa: fórmula de Bhaskara</h3>
-      <p>Primeiro o discriminante: <b>Δ = b<sup>2</sup> − 4ac</b>. Depois: <b>x = ${fr('−b ± √Δ', '2a')}</b>.</p>
-      <table><thead><tr><th>Δ</th><th>Raízes reais</th></tr></thead><tbody><tr><td>positivo</td><td>duas, diferentes</td></tr><tr><td>zero</td><td>uma (as duas são iguais)</td></tr><tr><td>negativo</td><td>nenhuma</td></tr></tbody></table>
-      <p>Exemplo: x<sup>2</sup> − 5x + 6 = 0. a = 1, b = −5, c = 6. Δ = 25 − 24 = 1. x = (5 ± 1) ÷ 2: <b>3 e 2</b>.</p>
-      <div class="regra">Copie o b com o sinal. Se b = −5, então −b = 5 e b<sup>2</sup> = 25.</div>`
+      texto: `<p>É a equação em que aparece <b>${X2}</b>, isto é, x vezes x. As respostas dela se chamam <b>raízes</b>. Pode haver duas, uma ou nenhuma.</p>
+      <h3>Por que duas respostas?</h3>
+      <p>Que número vezes ele mesmo dá 49? O 7 serve: 7 × 7 = 49. Mas o −7 também serve: (−7) × (−7) = 49.</p>
+      <p>Então ${X2} = 49 tem duas raízes: <b>7 e −7</b>. Quando a equação é assim, só com ${X2} e um número, basta pensar desse jeito.</p>
+      <h3>Quando só há ${X2} e x</h3>
+      <p>Se uma multiplicação dá zero, um dos números multiplicados <b>é</b> zero. Use essa ideia:</p>
+      ${conta([[`${X2} − 6x = 0`, 'os dois termos têm x'], ['x(x − 6) = 0', 'pus o x para fora do parêntese'], ['x = 0 ou x − 6 = 0', 'um dos dois tem que ser zero'], [b('x = 0 ou x = 6'), 'as duas raízes']])}
+      <h3>Quando há os três termos: Bhaskara</h3>
+      <p>Aqui se usa uma fórmula. Ela é comprida, mas é uma receita: siga na ordem. Vamos resolver <b>${X2} − 5x + 6 = 0</b>.</p>
+      <p><b>1. Ache a, b e c.</b> São os números da equação, com o sinal:</p>
+      <ul><li><b>a</b> é o número junto do ${X2}. Não há nada escrito, então é <b>1</b>.</li><li><b>b</b> é o número junto do x: <b>−5</b>.</li><li><b>c</b> é o número sozinho: <b>6</b>.</li></ul>
+      <p><b>2. Calcule o delta</b>, que se escreve Δ. A conta é Δ = b<sup>2</sup> − 4ac, ou seja, b vezes b, menos 4 vezes a vezes c:</p>
+      ${conta([['(−5) × (−5) = 25', 'b vezes b'], ['4 × 1 × 6 = 24', '4 vezes a vezes c'], [b('Δ = 25 − 24 = 1'), 'o primeiro menos o segundo']])}
+      <p><b>3. Tire a raiz quadrada do Δ:</b> que número vezes ele mesmo dá 1? É o 1.</p>
+      <p><b>4. Use a fórmula</b> x = ${fr('−b ± √Δ', '2a')}. O sinal <b>±</b> quer dizer "faça duas vezes: uma com mais, outra com menos". Como b = −5, o −b é 5:</p>
+      ${conta([['(5 + 1) ÷ 2 = <b>3</b>', 'com mais'], ['(5 − 1) ÷ 2 = <b>2</b>', 'com menos']])}
+      <p><b>5. Confira</b> com o 3: 3 × 3 − 5 × 3 + 6 = 9 − 15 + 6 = 0 ✓.</p>
+      <h3>O que o Δ conta</h3>
+      <table><thead><tr><th>Δ</th><th>Raízes reais</th></tr></thead><tbody><tr><td>maior que zero</td><td>duas</td></tr><tr><td>igual a zero</td><td>uma só</td></tr><tr><td>menor que zero</td><td>nenhuma</td></tr></tbody></table>
+      <p>Por que nenhuma? Porque nenhum número real vezes ele mesmo dá um resultado negativo.</p>
+      ${resumo('ache a, b e c; calcule o Δ; tire a raiz; faça a conta com mais e com menos. Abaixo você treina uma etapa de cada vez.')}`
     },
     {
       id: 'girard', nome: 'Soma e produto', gerar: girard, n: 6, dica: 'Responda com números inteiros, com sinal se precisar.',
-      texto: `<p>Em ax<sup>2</sup> + bx + c = 0, as raízes guardam uma relação direta com os coeficientes:</p>
-      <ul><li><b>Soma das raízes</b> = ${fr('−b', 'a')}</li><li><b>Produto das raízes</b> = ${fr('c', 'a')}</li></ul>
-      <p>Quando a = 1, dá para achar as raízes de cabeça: procure dois números que <b>multiplicados</b> dão c e <b>somados</b> dão −b.</p>
-      <p>x<sup>2</sup> − 7x + 10 = 0: soma 7, produto 10. Os números são <b>2 e 5</b>.</p>
+      texto: `<h3>Uma adivinha</h3>
+      <p>Pensei em dois números. <b>Somados, dão 7. Multiplicados, dão 10.</b> Quais são?</p>
+      <p>Comece pela multiplicação, porque há poucas opções:</p>
+      <table><thead><tr><th>Dão 10</th><th>Somam</th></tr></thead><tbody><tr><td>1 × 10</td><td>11 ✗</td></tr><tr><td>2 × 5</td><td>7 ✓</td></tr></tbody></table>
+      <p>São <b>2 e 5</b>. Resolvendo a adivinha, você acaba de resolver esta equação do 2º grau:</p>
+      <p class="eq3">${X2} − 7x + 10 = 0</p>
+      <h3>Como ler a adivinha na equação</h3>
+      <p>Quando não há número escrito junto do ${X2}:</p>
+      <ul><li>O número sozinho é o <b>produto</b> das raízes, o resultado da multiplicação: <b>10</b>.</li><li>O número junto do x, com o <b>sinal trocado</b>, é a <b>soma</b>: há −7, então a soma é <b>7</b>.</li></ul>
+      <h3>E os sinais?</h3>
+      <p>Se o produto for negativo, um número é positivo e o outro é negativo. Em ${X2} − 2x − 15 = 0, o produto é −15 e a soma é 2. São <b>5 e −3</b>: 5 × (−3) = −15 e 5 + (−3) = 2.</p>
+      <h3>Se houver um número junto do ${X2}</h3>
+      <p>Divida por ele. Em 2${X2} − 14x + 20 = 0: soma 14 ÷ 2 = 7 e produto 20 ÷ 2 = 10. É a mesma adivinha.</p>
+      <p>Com as letras da equação: soma = ${fr('−b', 'a')} e produto = ${fr('c', 'a')}.</p>
       <h3>O caminho de volta</h3>
-      <p>Conhecendo as raízes, monte a equação: <b>x<sup>2</sup> − (soma)x + (produto) = 0</b>. Raízes 3 e −1: soma 2, produto −3, então x<sup>2</sup> − 2x − 3 = 0.</p>
-      <div class="regra">Comece pelo produto: há poucos pares de inteiros que dão c. Depois veja qual par tem a soma certa.</div>`
+      <p>Conhece as raízes e quer a equação? Com raízes 3 e 4, a soma é 7 e o produto é 12. Então: ${X2} <b>− 7</b>x <b>+ 12</b> = 0. A soma entra com o sinal trocado; o produto entra como está.</p>
+      ${resumo('ache dois números que multiplicados dão o produto e somados dão a soma. Se não achar números inteiros, use Bhaskara.')}`
     }
   ];
 

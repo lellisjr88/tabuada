@@ -7,7 +7,7 @@
 <meta name="description" content="Valor numérico, polinômios, produtos notáveis, equações e inequações do 1º grau, sistemas, equação do 2º grau com Bhaskara e soma e produto. Exercícios gerados na hora, com correção passo a passo. Grátis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=11">
+<link rel="stylesheet" href="css/app.css?v=12">
 </head>
 <body>
 <header><div class="in">
@@ -26,7 +26,7 @@
     <div class="chips" id="topicos"></div>
     <div class="nivel" id="nivel-box"><span>Nível:</span><div class="chips" id="nivel"></div></div>
   </section>
-  <section class="card texto" id="texto" hidden></section>
+  <section class="card texto aula" id="texto" hidden></section>
   <section class="card" id="extra" hidden></section>
   <section class="card" id="area"></section>
 </main>
@@ -34,7 +34,7 @@
 <footer>Exercícios gerados pelo próprio app, com explicações escritas para ele. Seu progresso fica salvo só neste aparelho.</footer>
 
 <script src="js/motor.js?v=9"></script>
-<script src="js/modulo5.js?v=10"></script>
+<script src="js/modulo5.js?v=12"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -68,8 +68,9 @@ function desenharConteudo() {
   $('extra').hidden = est.modo !== 'aprender' || !top.extra;
   if (est.modo === 'aprender') {
     $('texto').innerHTML = `<h2>${top.nome}</h2>${top.texto}`;
-    area.innerHTML = '<h2>Exemplo passo a passo</h2><div id="ex"></div>';
-    M.exemplo($('ex'), () => top.gerar(2));
+    area.innerHTML = '<h2>Exemplo passo a passo</h2><p>Tente pensar no próximo passo antes de tocar no botão. Os primeiros exemplos são os mais fáceis.</p><div id="ex"></div>';
+    let k = 0; // os três primeiros exemplos são fáceis; depois, médios
+    M.exemplo($('ex'), () => top.gerar(k++ < 3 ? 1 : 2));
     if (top.extra) top.extra($('extra'));
   } else if (est.modo === 'praticar') {
     M.praticar(area, {
